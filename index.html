@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cierre de Caja — Vendedores</title>
+  <title>Cierre de Caja — Farmacia Unitas Norte C.A.</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --brand-dark: #14532d;
+      --brand: #15803d;
+      --brand-hover: #166534;
+      --brand-soft: #dcfce7;
+      --bg: #eef4f0;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
-      --primary: #15803d;
-      --primary-hover: #166534;
       --danger: #b91c1c;
       --warn: #b45309;
     }
@@ -23,74 +25,159 @@
 
     body {
       margin: 0;
-      padding: 16px;
+      padding: 0 0 32px;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .container {
-      max-width: 920px;
+    .topbar-banner {
+      background: linear-gradient(135deg, #124b29 0%, #1d6b3d 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(18, 75, 41, 0.22);
+      margin-bottom: 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
       margin: 0 auto;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    }
-
-    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
     }
 
-    h1 {
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 3px;
+    }
+
+    .brand-titles h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
+      letter-spacing: -0.2px;
     }
 
-    .subtitle {
+    .brand-titles p {
       margin: 2px 0 0;
-      font-size: 13px;
-      color: var(--muted);
+      font-size: 12.5px;
+      color: #d1fae5;
     }
 
-    .cloud-pill {
+    .status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      border: 1px solid var(--border);
-      background: #f8fafc;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
     }
 
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--danger);
-      display: inline-block;
+      background: #fca5a5;
     }
 
     .dot.ok {
-      background: var(--primary);
+      background: #4ade80;
     }
 
-    .grid {
+    .btn-top {
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-top:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #d7e3dc;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(18, 75, 41, 0.05);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .cfg-panel {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed var(--brand);
+    }
+
+    .cfg-panel.open {
+      display: block;
+    }
+
+    .grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 12px;
     }
@@ -107,48 +194,77 @@
     .field select {
       width: 100%;
       padding: 10px 12px;
-      font-size: 16px;
+      font-size: 15px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
+      border-radius: 8px;
+      background: #ffffff;
       color: var(--text);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
     }
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .kpi-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      margin: 14px 0;
+      border-radius: 10px;
+      padding: 14px 16px;
     }
 
     .kpi-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
     }
 
     .kpi-val {
-      font-size: 18px;
+      font-size: 26px;
+      font-weight: 900;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .badge-estado {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
       font-weight: 800;
-      margin-top: 2px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
     }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
     }
 
     button {
-      padding: 11px 14px;
-      font-size: 14px;
+      padding: 10px 14px;
+      font-size: 13.5px;
       font-weight: 700;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: #ffffff;
       color: var(--text);
@@ -160,19 +276,18 @@
     }
 
     button.primary {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--brand);
+      border-color: var(--brand);
       color: #ffffff;
     }
 
     button.primary:hover {
-      background: var(--primary-hover);
+      background: var(--brand-hover);
     }
 
     button.small {
-      padding: 6px 10px;
+      padding: 5px 9px;
       font-size: 12px;
-      border-radius: 8px;
     }
 
     button.danger {
@@ -181,23 +296,27 @@
       background: #fef2f2;
     }
 
-    .status-line {
-      margin-top: 10px;
+    .status-text {
       font-size: 13px;
       font-weight: 600;
-      min-height: 18px;
-      word-break: break-word;
+      color: var(--brand-dark);
     }
 
-    .cfg-panel {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
+    .history-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .cfg-panel.open {
-      display: block;
+    .history-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      text-transform: uppercase;
     }
 
     .table-wrap {
@@ -212,7 +331,7 @@
     }
 
     th, td {
-      padding: 9px 10px;
+      padding: 10px;
       border-bottom: 1px solid #e2e8f0;
       text-align: left;
       white-space: nowrap;
@@ -220,56 +339,104 @@
 
     th {
       background: #f8fafc;
-      color: #334155;
+      color: #475569;
       font-weight: 700;
     }
 
-    @media (max-width: 520px) {
+    .tag-ok {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tag-pend {
+      background: #fef3c7;
+      color: var(--warn);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
       .kpis {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .grid-4 {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <div class="topbar">
-        <div>
-          <h1>Cierre de Caja</h1>
-          <p class="subtitle">Registro rápido de turnos y sincronización en la nube</p>
+  <header class="topbar-banner">
+    <div class="topbar-inner">
+      <div class="brand-box">
+        <div class="logo-badge">
+          <img
+            src="logo.png"
+            alt="Farmacia Unitas Norte C.A."
+            onerror="this.replaceWith(document.getElementById('svg-logo-fallback').content.cloneNode(true));"
+          />
+          <template id="svg-logo-fallback">
+            <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+              <path d="M25 8h14v17h17v14H39v17H25V39H8V25h17z" fill="#14532d" />
+              <path d="M24 54c1-18 11-28 28-31-10 8-15 18-17 31z" fill="#22c55e" />
+            </svg>
+          </template>
         </div>
-        <div class="actions">
-          <span id="cloud-pill" class="cloud-pill">
-            <span id="cloud-dot" class="dot"></span>
-            <span id="cloud-label">Sin nube</span>
-          </span>
-          <button id="btn-sync" type="button" class="small">Sync</button>
-          <button id="btn-toggle-cfg" type="button" class="small">Ajustes Nube</button>
+        <div class="brand-titles">
+          <h1>FARMACIA UNITAS NORTE C.A.</h1>
+          <p>Cierre de Caja — Turnos y Ventas</p>
         </div>
       </div>
 
+      <div class="status-actions">
+        <span class="pill">
+          <span id="cloud-dot" class="dot"></span>
+          <span id="cloud-label">Nube: Sin configurar</span>
+        </span>
+        <span id="net-pill" class="pill">Modo: Conectado</span>
+        <button id="btn-sync" type="button" class="btn-top">Sincronizar</button>
+        <button id="btn-toggle-cfg" type="button" class="btn-top">Ajustes Nube</button>
+        <button id="btn-export-top" type="button" class="btn-top">Exportar JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
       <div id="cfg-panel" class="cfg-panel">
-        <div class="grid">
-          <div class="field">
-            <label for="cfg-gist-id">ID del Gist</label>
+        <div class="grid-4">
+          <div class="field" style="grid-column: span 2;">
+            <label for="cfg-gist-id">ID del Gist (archivo unitas_cierres.json)</label>
             <input id="cfg-gist-id" type="text" placeholder="Ej. a1b2c3d4..." autocomplete="off" />
           </div>
-          <div class="field">
-            <label for="cfg-token">Token de GitHub (gist)</label>
+          <div class="field" style="grid-column: span 2;">
+            <label for="cfg-token">Token de GitHub (classic con scope gist)</label>
             <input id="cfg-token" type="password" placeholder="ghp_..." autocomplete="off" />
           </div>
         </div>
         <div class="actions">
           <button id="btn-save-cfg" type="button" class="primary small">Guardar y Sincronizar</button>
-          <button id="btn-export" type="button" class="small">Exportar JSON</button>
           <button id="btn-import" type="button" class="small">Importar JSON</button>
           <input id="file-import" type="file" accept=".json,application/json" style="display:none;" />
         </div>
       </div>
 
+      <h2 class="section-title">+ Nuevo Cierre de Caja</h2>
+
       <form id="caja-form">
-        <div class="grid">
+        <div class="grid-4">
           <div class="field">
             <label for="fecha">Fecha</label>
             <input id="fecha" type="date" required />
@@ -277,11 +444,11 @@
           <div class="field">
             <label for="turno">Turno / Caja</label>
             <select id="turno">
-              <option value="Mañana">Mañana</option>
-              <option value="Tarde">Tarde</option>
-              <option value="Noche">Noche</option>
-              <option value="Caja 1">Caja 1</option>
-              <option value="Caja 2">Caja 2</option>
+              <option value="Mañana — Caja 1">Mañana — Caja 1</option>
+              <option value="Tarde — Caja 1">Tarde — Caja 1</option>
+              <option value="Noche — Caja 1">Noche — Caja 1</option>
+              <option value="Mañana — Caja 2">Mañana — Caja 2</option>
+              <option value="Tarde — Caja 2">Tarde — Caja 2</option>
             </select>
           </div>
           <div class="field">
@@ -292,58 +459,63 @@
             <label for="sistema">Total Sistema</label>
             <input id="sistema" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
           </div>
+        </div>
+
+        <div class="grid-4">
           <div class="field">
-            <label for="efectivo">Efectivo</label>
-            <input id="efectivo" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
+            <label for="efectivo-usd">Efectivo Divisas ($)</label>
+            <input id="efectivo-usd" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
           </div>
           <div class="field">
-            <label for="punto">Punto / Tarjeta</label>
+            <label for="efectivo-bs">Efectivo Bolívares (Bs.)</label>
+            <input id="efectivo-bs" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="punto">Punto de Venta / Tarjeta</label>
             <input id="punto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
           </div>
           <div class="field">
             <label for="pmovil">Pago Móvil / Transf.</label>
             <input id="pmovil" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
           </div>
-          <div class="field">
-            <label for="divisas">Divisas / Otros</label>
-            <input id="divisas" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-          </div>
         </div>
 
-        <div class="field">
-          <label for="nota">Observaciones</label>
-          <input id="nota" type="text" placeholder="Ej. Vueltos pendientes, billetes deteriorados..." />
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="nota">Observaciones / Novedades</label>
+          <input id="nota" type="text" placeholder="Ej. Vueltos pendientes, billete deteriorado de 5$, todo en orden" />
         </div>
 
         <div class="kpis">
-          <div>
+          <div class="kpi-card">
             <div class="kpi-label">Total Contado</div>
-            <div id="kpi-contado" class="kpi-val">0.00</div>
+            <div id="kpi-contado" class="kpi-val">0.00 $</div>
+            <div class="kpi-sub">Divisas + Punto + Pago Móvil (Bs. en detalle)</div>
           </div>
-          <div>
+          <div class="kpi-card">
             <div class="kpi-label">Total Sistema</div>
-            <div id="kpi-sistema" class="kpi-val">0.00</div>
+            <div id="kpi-sistema" class="kpi-val">0.00 $</div>
+            <div class="kpi-sub">Referencia del turno</div>
           </div>
-          <div>
+          <div class="kpi-card">
             <div class="kpi-label">Diferencia</div>
-            <div id="kpi-diff" class="kpi-val">0.00</div>
+            <div id="kpi-diff" class="kpi-val">0.00 $</div>
+            <span id="kpi-badge" class="badge-estado">CUADRADO</span>
           </div>
         </div>
 
         <div class="actions">
-          <button type="submit" class="primary">Guardar Cierre</button>
-          <button id="btn-copiar" type="button">Copiar Resumen</button>
-          <button id="btn-limpiar" type="button">Limpiar</button>
+          <button type="submit" class="primary">Guardar Cierre (Nube)</button>
+          <button id="btn-copiar" type="button">Copiar Resumen WhatsApp</button>
+          <button id="btn-limpiar" type="button">Limpiar Formulario</button>
+          <span id="status-line" class="status-text"></span>
         </div>
       </form>
+    </section>
 
-      <div id="status-line" class="status-line"></div>
-    </div>
-
-    <div class="card">
-      <div class="topbar">
-        <h2 style="margin:0;font-size:17px;">Cierres Registrados (<span id="count-cierres">0</span>)</h2>
-        <input id="filtro-texto" type="search" placeholder="Filtrar por vendedor, fecha o turno..." style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;min-width:220px;" />
+    <section class="card">
+      <div class="history-head">
+        <h2>Cierres Registrados (Historial)</h2>
+        <input id="filtro-texto" type="search" placeholder="Buscar por fecha, turno o vendedor..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;min-width:250px;" />
       </div>
       <div class="table-wrap">
         <table>
@@ -352,20 +524,22 @@
               <th>Fecha</th>
               <th>Turno</th>
               <th>Vendedor</th>
-              <th>Contado</th>
-              <th>Sistema</th>
+              <th>Total Sistema</th>
+              <th>Efectivo Divisas ($)</th>
+              <th>Efectivo Bs.</th>
               <th>Diferencia</th>
+              <th>Status</th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody id="tbody-cierres"></tbody>
         </table>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = 'unitas_cierres_v1';
+    const STORAGE_KEY = 'unitas_cierres_v2';
     const CFG_KEY = 'unitas_cierres_cfg_v1';
     const GIST_FILENAME = 'unitas_cierres.json';
 
@@ -409,46 +583,75 @@
       localStorage.setItem(CFG_KEY, JSON.stringify(cloudCfg));
     }
 
-    function setStatus(msg, isError = false) {
-      const el = document.getElementById('status-line');
-      el.textContent = msg || '';
-      el.style.color = isError ? 'var(--danger)' : 'var(--primary)';
-    }
-
-    function setCloudBadge(ok, label) {
-      const dot = document.getElementById('cloud-dot');
-      const lbl = document.getElementById('cloud-label');
-      dot.classList.toggle('ok', Boolean(ok));
-      lbl.textContent = label;
-    }
-
     function num(id) {
       const v = parseFloat((document.getElementById(id)?.value || '').replace(',', '.'));
       return Number.isFinite(v) ? v : 0;
     }
 
-    function fmt(n) {
-      return (Number.isFinite(n) ? n : 0).toFixed(2);
+    function fmtMoney(n) {
+      return (Number.isFinite(n) ? n : 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' $';
+    }
+
+    function fmtBs(n) {
+      return (Number.isFinite(n) ? n : 0).toLocaleString('es-VE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' Bs.';
+    }
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('status-line');
+      el.textContent = msg || '';
+      el.style.color = isError ? 'var(--danger)' : 'var(--brand-dark)';
+    }
+
+    function updateNetBadge() {
+      const el = document.getElementById('net-pill');
+      el.textContent = navigator.onLine ? 'Modo: Conectado (Offline Ready)' : 'Modo: Sin conexión';
+    }
+
+    function setCloudBadge(ok, text) {
+      document.getElementById('cloud-dot').classList.toggle('ok', Boolean(ok));
+      document.getElementById('cloud-label').textContent = `Nube: ${text}`;
     }
 
     function calcSummary() {
       const sistema = num('sistema');
-      const contado = num('efectivo') + num('punto') + num('pmovil') + num('divisas');
+      const usd = num('efectivo-usd');
+      const bs = num('efectivo-bs');
+      const punto = num('punto');
+      const pmovil = num('pmovil');
+      const contado = usd + punto + pmovil;
       const diff = contado - sistema;
 
-      document.getElementById('kpi-contado').textContent = fmt(contado);
-      document.getElementById('kpi-sistema').textContent = fmt(sistema);
+      document.getElementById('kpi-contado').textContent = fmtMoney(contado);
+      document.getElementById('kpi-sistema').textContent = fmtMoney(sistema);
 
       const diffEl = document.getElementById('kpi-diff');
-      diffEl.textContent = (diff > 0 ? '+' : '') + fmt(diff);
+      const badgeEl = document.getElementById('kpi-badge');
+      diffEl.textContent = (diff > 0 ? '+' : '') + fmtMoney(diff);
+
       if (Math.abs(diff) < 0.005) {
-        diffEl.style.color = 'var(--primary)';
+        diffEl.style.color = 'var(--brand)';
+        badgeEl.textContent = 'CUADRADO';
+        badgeEl.style.background = '#dcfce7';
+        badgeEl.style.color = '#14532d';
       } else if (diff < 0) {
         diffEl.style.color = 'var(--danger)';
+        badgeEl.textContent = 'FALTANTE';
+        badgeEl.style.background = '#fee2e2';
+        badgeEl.style.color = '#991b1b';
       } else {
         diffEl.style.color = 'var(--warn)';
+        badgeEl.textContent = 'SOBRANTE';
+        badgeEl.style.background = '#fef3c7';
+        badgeEl.style.color = '#92400e';
       }
-      return { sistema, contado, diff };
+
+      return { sistema, usd, bs, punto, pmovil, contado, diff };
     }
 
     function mergeCierres(a, b) {
@@ -463,6 +666,23 @@
       return Array.from(map.values()).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
     }
 
+    function buildResumenText(c) {
+      const diff = Number(c.diferencia || 0);
+      return [
+        '*FARMACIA UNITAS NORTE C.A. — CIERRE DE CAJA*',
+        `Fecha: ${c.fecha} | ${c.turno}`,
+        `Vendedor: ${c.vendedor}`,
+        `Efectivo Divisas: ${fmtMoney(Number(c.efectivoUsd || 0))}`,
+        `Efectivo Bs.: ${fmtBs(Number(c.efectivoBs || 0))}`,
+        `Punto / Tarjeta: ${fmtMoney(Number(c.punto || 0))}`,
+        `Pago Móvil / Transf.: ${fmtMoney(Number(c.pmovil || 0))}`,
+        `Total Contado: *${fmtMoney(Number(c.totalContado || 0))}*`,
+        `Total Sistema: *${fmtMoney(Number(c.totalSistema || 0))}*`,
+        `Diferencia: *${(diff > 0 ? '+' : '') + fmtMoney(diff)}*`,
+        c.nota ? `Obs.: ${c.nota}` : null
+      ].filter(Boolean).join('\n');
+    }
+
     function renderTable() {
       const q = (document.getElementById('filtro-texto').value || '').trim().toLowerCase();
       const tbody = document.getElementById('tbody-cierres');
@@ -473,25 +693,29 @@
         );
       });
 
-      document.getElementById('count-cierres').textContent = String(list.length);
       tbody.innerHTML = '';
-
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Sin cierres para mostrar.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">Aún no hay cierres registrados.</td></tr>';
         return;
       }
 
       for (const c of list) {
         const diff = Number(c.diferencia || 0);
-        const diffColor = Math.abs(diff) < 0.005 ? 'var(--primary)' : diff < 0 ? 'var(--danger)' : 'var(--warn)';
+        const diffColor = Math.abs(diff) < 0.005 ? 'var(--brand)' : diff < 0 ? 'var(--danger)' : 'var(--warn)';
+        const statusHtml = c.synced
+          ? '<span class="tag-ok">Sincronizado</span>'
+          : '<span class="tag-pend">Pendiente</span>';
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${c.fecha || ''}</td>
           <td>${c.turno || ''}</td>
           <td>${c.vendedor || ''}</td>
-          <td>${fmt(Number(c.totalContado || 0))}</td>
-          <td>${fmt(Number(c.totalSistema || 0))}</td>
-          <td style="font-weight:800;color:${diffColor};">${(diff > 0 ? '+' : '') + fmt(diff)}</td>
+          <td>${fmtMoney(Number(c.totalSistema || 0))}</td>
+          <td>${fmtMoney(Number(c.efectivoUsd || 0))}</td>
+          <td>${fmtBs(Number(c.efectivoBs || 0))}</td>
+          <td style="font-weight:800;color:${diffColor};">${(diff > 0 ? '+' : '') + fmtMoney(diff)}</td>
+          <td>${statusHtml}</td>
           <td>
             <button type="button" class="small" data-ver="${c.id}">Ver</button>
             <button type="button" class="small danger" data-del="${c.id}">Borrar</button>
@@ -503,49 +727,35 @@
       }
     }
 
-    function buildResumenText(c) {
-      const diff = Number(c.diferencia || 0);
-      return [
-        `*CIERRE DE CAJA — ${c.fecha}* (${c.turno})`,
-        `Vendedor: ${c.vendedor}`,
-        `Efectivo: ${fmt(Number(c.efectivo || 0))}`,
-        `Punto / Tarjeta: ${fmt(Number(c.punto || 0))}`,
-        `Pago Móvil / Transf.: ${fmt(Number(c.pmovil || 0))}`,
-        `Divisas / Otros: ${fmt(Number(c.divisas || 0))}`,
-        `Total Contado: *${fmt(Number(c.totalContado || 0))}*`,
-        `Total Sistema: *${fmt(Number(c.totalSistema || 0))}*`,
-        `Diferencia: *${(diff > 0 ? '+' : '') + fmt(diff)}*`,
-        c.nota ? `Obs.: ${c.nota}` : null
-      ].filter(Boolean).join('\n');
-    }
-
     async function syncWithGist() {
       if (!cloudCfg.gistId || !cloudCfg.token) {
         setCloudBadge(false, 'Sin configurar');
         return false;
       }
+      if (!navigator.onLine) {
+        setCloudBadge(false, 'Sin conexión');
+        setStatus('Sin internet: guardado localmente, subirá al reconectar.', true);
+        return false;
+      }
 
       setCloudBadge(false, 'Sincronizando...');
-      const baseUrl = `https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`;
+      const url = `https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`;
       const headers = {
         Authorization: `Bearer ${cloudCfg.token}`,
         Accept: 'application/vnd.github+json'
       };
 
       try {
-        const getRes = await fetch(`${baseUrl}?t=${Date.now()}`, { headers });
+        const getRes = await fetch(`${url}?t=${Date.now()}`, { headers });
         if (!getRes.ok) {
           const errJson = await getRes.json().catch(() => ({}));
           setCloudBadge(false, `HTTP ${getRes.status}`);
-          setStatus(`Error de nube (${getRes.status}): ${errJson.message || 'Revisa token o Gist ID'}`, true);
+          setStatus(`Error Gist (${getRes.status}): ${errJson.message || 'Revisa token/ID'}`, true);
           return false;
         }
 
         const gist = await getRes.json();
-        const fileObj =
-          (gist.files && gist.files[GIST_FILENAME]) ||
-          Object.values(gist.files || {})[0];
-
+        const fileObj = (gist.files && gist.files[GIST_FILENAME]) || Object.values(gist.files || {})[0];
         let remoteCierres = [];
         if (fileObj && fileObj.content) {
           try {
@@ -555,34 +765,34 @@
         }
 
         appState.cierres = mergeCierres(appState.cierres, remoteCierres);
-        saveLocalState();
-        renderTable();
+        const payloadToUpload = {
+          updatedAt: Date.now(),
+          cierres: appState.cierres.map((c) => Object.assign({}, c, { synced: true }))
+        };
 
-        const patchRes = await fetch(baseUrl, {
+        const patchRes = await fetch(url, {
           method: 'PATCH',
           headers: { ...headers, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            files: {
-              [GIST_FILENAME]: {
-                content: JSON.stringify(appState)
-              }
-            }
+            files: { [GIST_FILENAME]: { content: JSON.stringify(payloadToUpload) } }
           })
         });
 
         if (!patchRes.ok) {
-          const errJson = await patchRes.json().catch(() => ({}));
           setCloudBadge(false, `HTTP ${patchRes.status}`);
-          setStatus(`No se pudo subir al Gist (${patchRes.status}): ${errJson.message || ''}`, true);
+          setStatus('No se pudo actualizar el Gist.', true);
           return false;
         }
 
+        appState.cierres = payloadToUpload.cierres;
+        saveLocalState();
+        renderTable();
         setCloudBadge(true, 'Sincronizado');
-        setStatus('Cierres sincronizados con la nube.', false);
+        setStatus('Guardado localmente y sincronizado en la nube.', false);
         return true;
       } catch (err) {
         setCloudBadge(false, 'Sin conexión');
-        setStatus(`Guardado local. Sin conexión a la nube: ${err.message || err}`, true);
+        setStatus('Guardado local; error de red al subir.', true);
         return false;
       }
     }
@@ -594,23 +804,33 @@
       await syncWithGist();
     }
 
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cierres_unitas_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     document.getElementById('caja-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const { sistema, contado, diff } = calcSummary();
+      const s = calcSummary();
       const cierre = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         fecha: document.getElementById('fecha').value || new Date().toISOString().slice(0, 10),
         turno: document.getElementById('turno').value,
         vendedor: document.getElementById('vendedor').value.trim(),
-        sistema: sistema,
-        efectivo: num('efectivo'),
-        punto: num('punto'),
-        pmovil: num('pmovil'),
-        divisas: num('divisas'),
-        totalContado: contado,
-        totalSistema: sistema,
-        diferencia: diff,
+        efectivoUsd: s.usd,
+        efectivoBs: s.bs,
+        punto: s.punto,
+        pmovil: s.pmovil,
+        totalContado: s.contado,
+        totalSistema: s.sistema,
+        diferencia: s.diff,
         nota: document.getElementById('nota').value.trim(),
+        synced: false,
         createdAt: Date.now(),
         updatedAt: Date.now()
       };
@@ -618,29 +838,28 @@
       appState.cierres = mergeCierres([cierre], appState.cierres);
       saveLocalState();
       renderTable();
-      setStatus('Cierre guardado. Subiendo a la nube...', false);
+      setStatus('Guardado local. Sincronizando...', false);
       await syncWithGist();
     });
 
     document.getElementById('btn-copiar').addEventListener('click', () => {
-      const { sistema, contado, diff } = calcSummary();
+      const s = calcSummary();
       const txt = buildResumenText({
         fecha: document.getElementById('fecha').value || new Date().toISOString().slice(0, 10),
         turno: document.getElementById('turno').value,
         vendedor: document.getElementById('vendedor').value.trim() || 'Sin nombre',
-        efectivo: num('efectivo'),
-        punto: num('punto'),
-        pmovil: num('pmovil'),
-        divisas: num('divisas'),
-        totalContado: contado,
-        totalSistema: sistema,
-        diferencia: diff,
+        efectivoUsd: s.usd,
+        efectivoBs: s.bs,
+        punto: s.punto,
+        pmovil: s.pmovil,
+        totalContado: s.contado,
+        totalSistema: s.sistema,
+        diferencia: s.diff,
         nota: document.getElementById('nota').value.trim()
       });
-
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(
-          () => setStatus('Resumen copiado.', false),
+          () => setStatus('Resumen copiado para WhatsApp.', false),
           () => prompt('Copia el resumen:', txt)
         );
       } else {
@@ -649,7 +868,7 @@
     });
 
     document.getElementById('btn-limpiar').addEventListener('click', () => {
-      ['vendedor', 'sistema', 'efectivo', 'punto', 'pmovil', 'divisas', 'nota'].forEach((id) => {
+      ['vendedor', 'sistema', 'efectivo-usd', 'efectivo-bs', 'punto', 'pmovil', 'nota'].forEach((id) => {
         document.getElementById(id).value = '';
       });
       calcSummary();
@@ -661,30 +880,15 @@
     });
 
     document.getElementById('btn-save-cfg').addEventListener('click', async () => {
-      saveCloudCfg(
-        document.getElementById('cfg-gist-id').value,
-        document.getElementById('cfg-token').value
-      );
+      saveCloudCfg(document.getElementById('cfg-gist-id').value, document.getElementById('cfg-token').value);
       await syncWithGist();
     });
 
     document.getElementById('btn-sync').addEventListener('click', syncWithGist);
+    document.getElementById('btn-export-top').addEventListener('click', exportJson);
     document.getElementById('filtro-texto').addEventListener('input', renderTable);
 
-    document.getElementById('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `cierres_caja_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-
-    document.getElementById('btn-import').addEventListener('click', () => {
-      document.getElementById('file-import').click();
-    });
-
+    document.getElementById('btn-import').addEventListener('click', () => document.getElementById('file-import').click());
     document.getElementById('file-import').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
@@ -697,101 +901,67 @@
         setStatus(`Importados ${incoming.length} cierres.`, false);
         await syncWithGist();
       } catch (err) {
-        setStatus(`Archivo JSON no válido: ${err.message || err}`, true);
+        setStatus('JSON no válido.', true);
       } finally {
         e.target.value = '';
       }
     });
 
-    ['sistema', 'efectivo', 'punto', 'pmovil', 'divisas'].forEach((id) => {
+    ['sistema', 'efectivo-usd', 'efectivo-bs', 'punto', 'pmovil'].forEach((id) => {
       document.getElementById(id).addEventListener('input', calcSummary);
     });
 
     document.getElementById('fecha').value = new Date().toISOString().slice(0, 10);
     document.getElementById('cfg-gist-id').value = cloudCfg.gistId;
     document.getElementById('cfg-token').value = cloudCfg.token;
+    updateNetBadge();
     calcSummary();
     renderTable();
-    if (cloudCfg.gistId && cloudCfg.token) {
-      syncWithGist();
+    if (cloudCfg.gistId && cloudCfg.token) syncWithGist();
+
+    window.addEventListener('online', async () => {
+      updateNetBadge();
+      if (cloudCfg.gistId && cloudCfg.token) await syncWithGist();
+    });
+    window.addEventListener('offline', () => {
+      updateNetBadge();
+      setStatus('Sin internet: tus cierres quedan guardados en este equipo.', true);
+    });
+
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      const swCode = `
+        const CACHE_NAME = 'unitas-cierre-v2';
+        self.addEventListener('install', (event) => {
+          event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])));
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+          );
+          self.clients.claim();
+        });
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          const url = new URL(event.request.url);
+          if (url.hostname === 'api.github.com') return;
+          event.respondWith(
+            fetch(event.request)
+              .then((res) => {
+                if (res && res.status === 200 && url.origin === self.location.origin) {
+                  const clone = res.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+                }
+                return res;
+              })
+              .catch(() => caches.match(event.request).then((cached) => cached || caches.match(self.registration.scope)))
+          );
+        });
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).then(() => setTimeout(() => URL.revokeObjectURL(swUrl), 5000)).catch(() => {});
     }
   </script>
-<!-- INICIO: MODO SIN CONEXION (SERVICE WORKER + COLA PENDIENTE) -->
-<script>
-(function () {
-  if (window.__unitasOfflineReady) return;
-  window.__unitasOfflineReady = true;
-
-  function actualizarEstadoRed() {
-    const online = navigator.onLine;
-    const line = document.getElementById('status-line');
-    if (!online && line && !line.textContent) {
-      line.textContent = 'Sin internet: los cierres se guardan en este equipo y subirán al volver la red.';
-      line.style.color = '#b45309';
-    }
-  }
-
-  window.addEventListener('online', async () => {
-    actualizarEstadoRed();
-    if (typeof syncWithGist === 'function') {
-      await syncWithGist();
-    }
-  });
-
-  window.addEventListener('offline', actualizarEstadoRed);
-
-  if ('serviceWorker' in navigator && window.isSecureContext) {
-    const swCode = `
-      const CACHE_NAME = 'unitas-cierre-offline-v1';
-      self.addEventListener('install', (event) => {
-        event.waitUntil(
-          caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]))
-        );
-        self.skipWaiting();
-      });
-
-      self.addEventListener('activate', (event) => {
-        event.waitUntil(
-          caches.keys().then((keys) =>
-            Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-          )
-        );
-        self.clients.claim();
-      });
-
-      self.addEventListener('fetch', (event) => {
-        if (event.request.method !== 'GET') return;
-        const url = new URL(event.request.url);
-        if (url.hostname === 'api.github.com') return;
-
-        event.respondWith(
-          fetch(event.request)
-            .then((res) => {
-              if (res && res.status === 200 && url.origin === self.location.origin) {
-                const clone = res.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-              }
-              return res;
-            })
-            .catch(() =>
-              caches.match(event.request).then((cached) => cached || caches.match(self.registration.scope))
-            )
-        );
-      });
-    `;
-
-    const blob = new Blob([swCode], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(blob);
-    navigator.serviceWorker
-      .register(swUrl)
-      .then(() => setTimeout(() => URL.revokeObjectURL(swUrl), 5000))
-      .catch(() => {});
-  }
-
-  actualizarEstadoRed();
-})();
-</script>
-<!-- FIN: MODO SIN CONEXION (SERVICE WORKER + COLA PENDIENTE) -->
-
 </body>
 </html>
