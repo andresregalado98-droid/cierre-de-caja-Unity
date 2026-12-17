@@ -53,11 +53,12 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
     .logo-badge {
-      width: 46px;
-      height: 46px;
+      height: 48px;
+      padding: 4px 10px;
       border-radius: 10px;
       background: #ffffff;
       display: flex;
@@ -67,11 +68,16 @@
       flex-shrink: 0;
     }
 
+    .logo-badge.hidden {
+      display: none;
+    }
+
     .logo-badge img {
-      width: 100%;
       height: 100%;
+      width: auto;
+      max-width: 180px;
       object-fit: contain;
-      padding: 3px;
+      display: block;
     }
 
     .brand-titles h1 {
@@ -79,12 +85,14 @@
       font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.2px;
+      line-height: 1.15;
     }
 
     .brand-titles p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 12.5px;
       color: #d1fae5;
+      line-height: 1.2;
     }
 
     .status-actions {
@@ -149,9 +157,6 @@
     }
 
     .section-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       margin: 0 0 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid #e2e8f0;
@@ -381,21 +386,12 @@
   <header class="topbar-banner">
     <div class="topbar-inner">
       <div class="brand-box">
-        <div class="logo-badge">
-          <img
-            src="logo.png"
-            alt="Farmacia Unitas Norte C.A."
-            onerror="this.replaceWith(document.getElementById('svg-logo-fallback').content.cloneNode(true));"
-          />
-          <template id="svg-logo-fallback">
-            <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
-              <path d="M25 8h14v17h17v14H39v17H25V39H8V25h17z" fill="#14532d" />
-              <path d="M24 54c1-18 11-28 28-31-10 8-15 18-17 31z" fill="#22c55e" />
-            </svg>
-          </template>
+        <div id="logo-badge" class="logo-badge">
+          <img id="logo-img" src="logo.jpg" alt="Farmacia Unitas Norte C.A." />
         </div>
-       <div class="logo-badge">
-          <img src="logo.jpg" alt="Farmacia Unitas Norte C.A." />
+        <div class="brand-titles">
+          <h1>FARMACIA UNITAS NORTE C.A.</h1>
+          <p>Cierre de Caja — Turnos y Ventas</p>
         </div>
       </div>
 
@@ -544,6 +540,21 @@
 
     let appState = loadLocalState();
     let cloudCfg = loadCloudCfg();
+
+    // Carga logo.jpg y si no existe prueba logo.png; si ninguno existe, oculta el marco roto.
+    (function initLogo() {
+      const img = document.getElementById('logo-img');
+      const badge = document.getElementById('logo-badge');
+      let triedPng = false;
+      img.addEventListener('error', () => {
+        if (!triedPng) {
+          triedPng = true;
+          img.src = 'logo.png';
+        } else {
+          badge.classList.add('hidden');
+        }
+      });
+    })();
 
     function loadLocalState() {
       try {
@@ -929,7 +940,7 @@
 
     if ('serviceWorker' in navigator && window.isSecureContext) {
       const swCode = `
-        const CACHE_NAME = 'unitas-cierre-v2';
+        const CACHE_NAME = 'unitas-cierre-v3';
         self.addEventListener('install', (event) => {
           event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])));
           self.skipWaiting();
@@ -964,3 +975,4 @@
   </script>
 </body>
 </html>
+
