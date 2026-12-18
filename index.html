@@ -115,6 +115,11 @@
       color: #ffffff;
     }
 
+    .role-pill {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
     .dot {
       width: 8px;
       height: 8px;
@@ -396,6 +401,8 @@
       </div>
 
       <div class="status-actions">
+        <span id="role-pill" class="pill role-pill">Rol: Vendedor</span>
+        <button id="btn-role" type="button" class="btn-top">Acceso Supervisor</button>
         <span class="pill">
           <span id="cloud-dot" class="dot"></span>
           <span id="cloud-label">Nube: Sin configurar</span>
@@ -416,13 +423,17 @@
             <label for="cfg-gist-id">ID del Gist (archivo unitas_cierres.json)</label>
             <input id="cfg-gist-id" type="text" placeholder="Ej. a1b2c3d4..." autocomplete="off" />
           </div>
-          <div class="field" style="grid-column: span 2;">
+          <div class="field">
             <label for="cfg-token">Token de GitHub (classic con scope gist)</label>
             <input id="cfg-token" type="password" placeholder="ghp_..." autocomplete="off" />
           </div>
+          <div class="field">
+            <label for="cfg-pin">Nuevo PIN Supervisor</label>
+            <input id="cfg-pin" type="password" placeholder="Ej. 1234" autocomplete="off" />
+          </div>
         </div>
         <div class="actions">
-          <button id="btn-save-cfg" type="button" class="primary small">Guardar y Sincronizar</button>
+          <button id="btn-save-cfg" type="button" class="primary small">Guardar Ajustes y Sincronizar</button>
           <button id="btn-import" type="button" class="small">Importar JSON</button>
           <input id="file-import" type="file" accept=".json,application/json" style="display:none;" />
         </div>
@@ -536,12 +547,14 @@
   <script>
     const STORAGE_KEY = 'unitas_cierres_v2';
     const CFG_KEY = 'unitas_cierres_cfg_v1';
+    const PIN_KEY = 'unitas_supervisor_pin_v1';
+    const DEFAULT_PIN = '1234';
     const GIST_FILENAME = 'unitas_cierres.json';
 
     let appState = loadLocalState();
     let cloudCfg = loadCloudCfg();
+    let isSupervisor = false;
 
-    // Carga logo.jpg y si no existe prueba logo.png; si ninguno existe, oculta el marco roto.
     (function initLogo() {
       const img = document.getElementById('logo-img');
       const badge = document.getElementById('logo-badge');
@@ -555,6 +568,26 @@
         }
       });
     })();
+
+    function getSupervisorPin() {
+      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    }
+
+    function setSupervisorPin(pin) {
+      const clean = (pin || '').trim();
+      if (clean.length >= 4) {
+        localStorage.setItem(PIN_KEY, clean);
+      }
+    }
+
+    function updateRoleUI() {
+      document.getElementById('role-pill').textContent = isSupervisor ? 'Rol: Supervisor' : 'Rol: Vendedor';
+      document.getElementById('btn-role').textContent = isSupervisor ? 'Salir Supervisor' : 'Acceso Supervisor';
+      if (!isSupervisor) {
+        document.getElementById('cfg-panel').classList.remove('open');
+      }
+      renderTable();
+    }
 
     function loadLocalState() {
       try {
@@ -715,6 +748,9 @@
         const statusHtml = c.synced
           ? '<span class="tag-ok">Sincronizado</span>'
           : '<span class="tag-pend">Pendiente</span>';
+        const deleteBtn = isSupervisor
+          ? `<button type="button" class="small danger" data-del="${c.id}">Borrar</button>`
+          : '';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -728,11 +764,12 @@
           <td>${statusHtml}</td>
           <td>
             <button type="button" class="small" data-ver="${c.id}">Ver</button>
-            <button type="button" class="small danger" data-del="${c.id}">Borrar</button>
+            ${deleteBtn}
           </td>
         `;
         tr.querySelector('[data-ver]').addEventListener('click', () => alert(buildResumenText(c)));
-        tr.querySelector('[data-del]').addEventListener('click', () => deleteCierre(c.id));
+        const delEl = tr.querySelector('[data-del]');
+        if (delEl) delEl.addEventListener('click', () => deleteCierre(c.id));
         tbody.appendChild(tr);
       }
     }
@@ -808,6 +845,7 @@
     }
 
     async function deleteCierre(id) {
+      if (!isSupervisor) return;
       appState.cierres = (appState.cierres || []).filter((c) => c.id !== id);
       saveLocalState();
       renderTable();
@@ -823,6 +861,47 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
+
+    document.getElementById('btn-role').addEventListener('click', () => {
+      if (isSupervisor) {
+        isSupervisor = false;
+        updateRoleUI();
+        setStatus('Sesión de supervisor cerrada. Modo vendedor activo.', false);
+        return;
+      }
+      const pin = prompt('Ingresa el PIN de supervisor:');
+      if (pin === null) return;
+      if (pin.trim() === getSupervisorPin()) {
+        isSupervisor = true;
+        updateRoleUI();
+        setStatus('Acceso de supervisor activado.', false);
+      } else {
+        setStatus('PIN de supervisor incorrecto.', true);
+      }
+    });
+
+    document.getElementById('btn-toggle-cfg').addEventListener('click', () => {
+      if (!isSupervisor) {
+        setStatus('Solo supervisores pueden abrir Ajustes Nube.', true);
+        return;
+      }
+      document.getElementById('cfg-panel').classList.toggle('open');
+    });
+
+    document.getElementById('btn-save-cfg').addEventListener('click', async () => {
+      if (!isSupervisor) return;
+      saveCloudCfg(document.getElementById('cfg-gist-id').value, document.getElementById('cfg-token').value);
+      const newPin = document.getElementById('cfg-pin').value.trim();
+      if (newPin) {
+        if (newPin.length < 4) {
+          setStatus('El PIN de supervisor debe tener al menos 4 caracteres.', true);
+          return;
+        }
+        setSupervisorPin(newPin);
+        document.getElementById('cfg-pin').value = '';
+      }
+      await syncWithGist();
+    });
 
     document.getElementById('caja-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -885,21 +964,17 @@
       setStatus('', false);
     });
 
-    document.getElementById('btn-toggle-cfg').addEventListener('click', () => {
-      document.getElementById('cfg-panel').classList.toggle('open');
-    });
-
-    document.getElementById('btn-save-cfg').addEventListener('click', async () => {
-      saveCloudCfg(document.getElementById('cfg-gist-id').value, document.getElementById('cfg-token').value);
-      await syncWithGist();
-    });
-
     document.getElementById('btn-sync').addEventListener('click', syncWithGist);
     document.getElementById('btn-export-top').addEventListener('click', exportJson);
     document.getElementById('filtro-texto').addEventListener('input', renderTable);
 
-    document.getElementById('btn-import').addEventListener('click', () => document.getElementById('file-import').click());
+    document.getElementById('btn-import').addEventListener('click', () => {
+      if (!isSupervisor) return;
+      document.getElementById('file-import').click();
+    });
+
     document.getElementById('file-import').addEventListener('change', async (e) => {
+      if (!isSupervisor) return;
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       try {
@@ -925,8 +1000,8 @@
     document.getElementById('cfg-gist-id').value = cloudCfg.gistId;
     document.getElementById('cfg-token').value = cloudCfg.token;
     updateNetBadge();
+    updateRoleUI();
     calcSummary();
-    renderTable();
     if (cloudCfg.gistId && cloudCfg.token) syncWithGist();
 
     window.addEventListener('online', async () => {
@@ -940,7 +1015,7 @@
 
     if ('serviceWorker' in navigator && window.isSecureContext) {
       const swCode = `
-        const CACHE_NAME = 'unitas-cierre-v3';
+        const CACHE_NAME = 'unitas-cierre-v4';
         self.addEventListener('install', (event) => {
           event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])));
           self.skipWaiting();
@@ -975,4 +1050,5 @@
   </script>
 </body>
 </html>
+
 
