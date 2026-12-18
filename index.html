@@ -40,7 +40,7 @@
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -147,7 +147,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 0 14px;
     }
@@ -183,6 +183,12 @@
 
     .cfg-panel.open {
       display: block;
+    }
+
+    .users-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
     }
 
     .grid-4 {
@@ -371,6 +377,51 @@
       font-weight: 700;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #d7e3dc;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--brand-dark);
+    }
+
+    .modal-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .modal-error {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
     @media (max-width: 820px) {
       .grid-4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -388,6 +439,28 @@
   </style>
 </head>
 <body>
+  <div id="login-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Acceso — Farmacia Unitas Norte</h2>
+      <p>Ingresa tu usuario y contraseña de vendedor o supervisor.</p>
+      <form id="login-form">
+        <div class="field" style="margin-bottom: 10px;">
+          <label for="login-user">Usuario</label>
+          <input id="login-user" type="text" autocomplete="username" required placeholder="Ej. vendedor1 o admin" />
+        </div>
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="login-pass">Contraseña</label>
+          <input id="login-pass" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary" style="flex: 1;">Entrar</button>
+          <button id="btn-close-login" type="button">Cancelar</button>
+        </div>
+        <div id="login-error" class="modal-error"></div>
+      </form>
+    </div>
+  </div>
+
   <header class="topbar-banner">
     <div class="topbar-inner">
       <div class="brand-box">
@@ -401,15 +474,16 @@
       </div>
 
       <div class="status-actions">
-        <span id="role-pill" class="pill role-pill">Rol: Vendedor</span>
-        <button id="btn-role" type="button" class="btn-top">Acceso Supervisor</button>
+        <span id="role-pill" class="pill role-pill">Sin sesión</span>
+        <button id="btn-open-login" type="button" class="btn-top">Cambiar Usuario</button>
+        <button id="btn-logout" type="button" class="btn-top" style="display:none;">Salir</button>
         <span class="pill">
           <span id="cloud-dot" class="dot"></span>
           <span id="cloud-label">Nube: Sin configurar</span>
         </span>
         <span id="net-pill" class="pill">Modo: Conectado</span>
         <button id="btn-sync" type="button" class="btn-top">Sincronizar</button>
-        <button id="btn-toggle-cfg" type="button" class="btn-top">Ajustes Nube</button>
+        <button id="btn-toggle-cfg" type="button" class="btn-top">Ajustes y Usuarios</button>
         <button id="btn-export-top" type="button" class="btn-top">Exportar JSON</button>
       </div>
     </div>
@@ -418,24 +492,63 @@
   <main class="container">
     <section class="card">
       <div id="cfg-panel" class="cfg-panel">
+        <h3 class="section-title" style="margin-bottom: 10px;">Nube GitHub Gist</h3>
         <div class="grid-4">
           <div class="field" style="grid-column: span 2;">
             <label for="cfg-gist-id">ID del Gist (archivo unitas_cierres.json)</label>
             <input id="cfg-gist-id" type="text" placeholder="Ej. a1b2c3d4..." autocomplete="off" />
           </div>
-          <div class="field">
+          <div class="field" style="grid-column: span 2;">
             <label for="cfg-token">Token de GitHub (classic con scope gist)</label>
             <input id="cfg-token" type="password" placeholder="ghp_..." autocomplete="off" />
           </div>
-          <div class="field">
-            <label for="cfg-pin">Nuevo PIN Supervisor</label>
-            <input id="cfg-pin" type="password" placeholder="Ej. 1234" autocomplete="off" />
-          </div>
         </div>
         <div class="actions">
-          <button id="btn-save-cfg" type="button" class="primary small">Guardar Ajustes y Sincronizar</button>
+          <button id="btn-save-cfg" type="button" class="primary small">Guardar Nube y Sincronizar</button>
           <button id="btn-import" type="button" class="small">Importar JSON</button>
           <input id="file-import" type="file" accept=".json,application/json" style="display:none;" />
+        </div>
+
+        <div class="users-box">
+          <h3 class="section-title" style="margin-bottom: 10px;">Usuarios (Vendedores y Supervisores)</h3>
+          <form id="user-form" class="grid-4">
+            <div class="field">
+              <label for="new-username">Usuario (login)</label>
+              <input id="new-username" type="text" required placeholder="Ej. maria.g" />
+            </div>
+            <div class="field">
+              <label for="new-fullname">Nombre Visible</label>
+              <input id="new-fullname" type="text" required placeholder="Ej. Maria G." />
+            </div>
+            <div class="field">
+              <label for="new-password">Contraseña</label>
+              <input id="new-password" type="password" required placeholder="Mín. 4 caracteres" />
+            </div>
+            <div class="field">
+              <label for="new-role">Rol</label>
+              <select id="new-role">
+                <option value="vendedor">Vendedor</option>
+                <option value="supervisor">Supervisor</option>
+              </select>
+            </div>
+          </form>
+          <div class="actions" style="margin-bottom: 12px;">
+            <button id="btn-add-user" type="button" class="primary small">Agregar / Actualizar Usuario</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Nombre</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-users"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -547,13 +660,19 @@
   <script>
     const STORAGE_KEY = 'unitas_cierres_v2';
     const CFG_KEY = 'unitas_cierres_cfg_v1';
-    const PIN_KEY = 'unitas_supervisor_pin_v1';
-    const DEFAULT_PIN = '1234';
+    const USERS_KEY = 'unitas_users_v1';
+    const SESSION_KEY = 'unitas_session_v1';
     const GIST_FILENAME = 'unitas_cierres.json';
+
+    const DEFAULT_USERS = [
+      { username: 'admin', name: 'Supervisor Principal', passwordHash: '', role: 'supervisor', active: true },
+      { username: 'vendedor1', name: 'Vendedor Turno', passwordHash: '', role: 'vendedor', active: true }
+    ];
 
     let appState = loadLocalState();
     let cloudCfg = loadCloudCfg();
-    let isSupervisor = false;
+    let usersState = [];
+    let currentUser = loadSession();
 
     (function initLogo() {
       const img = document.getElementById('logo-img');
@@ -569,22 +688,121 @@
       });
     })();
 
-    function getSupervisorPin() {
-      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    async function hashPassword(pass) {
+      const data = new TextEncoder().encode(pass);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function setSupervisorPin(pin) {
-      const clean = (pin || '').trim();
-      if (clean.length >= 4) {
-        localStorage.setItem(PIN_KEY, clean);
+    async function initUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            usersState = parsed;
+            return;
+          }
+        }
+      } catch (_) {}
+
+      const adminHash = await hashPassword('admin123');
+      const vendHash = await hashPassword('caja123');
+      usersState = [
+        { username: 'admin', name: 'Supervisor Principal', passwordHash: adminHash, role: 'supervisor', active: true },
+        { username: 'vendedor1', name: 'Vendedor Turno', passwordHash: vendHash, role: 'vendedor', active: true }
+      ];
+      localStorage.setItem(USERS_KEY, JSON.stringify(usersState));
+    }
+
+    function saveUsers() {
+      localStorage.setItem(USERS_KEY, JSON.stringify(usersState));
+    }
+
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return null;
+    }
+
+    function setSession(user) {
+      currentUser = user ? { username: user.username, name: user.name, role: user.role } : null;
+      if (currentUser) {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      } else {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+      updateRoleUI();
+    }
+
+    function isSupervisor() {
+      return Boolean(currentUser && currentUser.role === 'supervisor');
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-error').textContent = '';
+      document.getElementById('login-modal').classList.add('open');
+      document.getElementById('login-user').focus();
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.remove('open');
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('tbody-users');
+      tbody.innerHTML = '';
+      for (const u of usersState) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${u.username}</td>
+          <td>${u.name}</td>
+          <td>${u.role === 'supervisor' ? 'Supervisor' : 'Vendedor'}</td>
+          <td>${u.active ? '<span class="tag-ok">Activo</span>' : '<span class="tag-pend">Inactivo</span>'}</td>
+          <td>
+            <button type="button" class="small" data-toggle-user="${u.username}">${u.active ? 'Desactivar' : 'Activar'}</button>
+            ${u.username !== 'admin' ? `<button type="button" class="small danger" data-del-user="${u.username}">Eliminar</button>` : ''}
+          </td>
+        `;
+        tr.querySelector('[data-toggle-user]').addEventListener('click', () => {
+          u.active = !u.active;
+          saveUsers();
+          renderUsersTable();
+        });
+        const delBtn = tr.querySelector('[data-del-user]');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            usersState = usersState.filter((x) => x.username !== u.username);
+            saveUsers();
+            renderUsersTable();
+          });
+        }
+        tbody.appendChild(tr);
       }
     }
 
     function updateRoleUI() {
-      document.getElementById('role-pill').textContent = isSupervisor ? 'Rol: Supervisor' : 'Rol: Vendedor';
-      document.getElementById('btn-role').textContent = isSupervisor ? 'Salir Supervisor' : 'Acceso Supervisor';
-      if (!isSupervisor) {
+      const pill = document.getElementById('role-pill');
+      const logoutBtn = document.getElementById('btn-logout');
+      const vendInput = document.getElementById('vendedor');
+
+      if (!currentUser) {
+        pill.textContent = 'Sin sesión';
+        logoutBtn.style.display = 'none';
         document.getElementById('cfg-panel').classList.remove('open');
+      } else {
+        pill.textContent = `${currentUser.role === 'supervisor' ? 'Supervisor' : 'Vendedor'}: ${currentUser.name}`;
+        logoutBtn.style.display = 'inline-block';
+        if (currentUser.role === 'vendedor' && !vendInput.value.trim()) {
+          vendInput.value = currentUser.name;
+        }
+        if (!isSupervisor()) {
+          document.getElementById('cfg-panel').classList.remove('open');
+        } else {
+          renderUsersTable();
+        }
       }
       renderTable();
     }
@@ -612,10 +830,7 @@
         const raw = localStorage.getItem(CFG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return {
-            gistId: (parsed.gistId || '').trim(),
-            token: (parsed.token || '').trim()
-          };
+          return { gistId: (parsed.gistId || '').trim(), token: (parsed.token || '').trim() };
         }
       } catch (_) {}
       return { gistId: '', token: '' };
@@ -652,8 +867,9 @@
     }
 
     function updateNetBadge() {
-      const el = document.getElementById('net-pill');
-      el.textContent = navigator.onLine ? 'Modo: Conectado (Offline Ready)' : 'Modo: Sin conexión';
+      document.getElementById('net-pill').textContent = navigator.onLine
+        ? 'Modo: Conectado (Offline Ready)'
+        : 'Modo: Sin conexión';
     }
 
     function setCloudBadge(ok, text) {
@@ -748,7 +964,7 @@
         const statusHtml = c.synced
           ? '<span class="tag-ok">Sincronizado</span>'
           : '<span class="tag-pend">Pendiente</span>';
-        const deleteBtn = isSupervisor
+        const deleteBtn = isSupervisor()
           ? `<button type="button" class="small danger" data-del="${c.id}">Borrar</button>`
           : '';
 
@@ -845,7 +1061,7 @@
     }
 
     async function deleteCierre(id) {
-      if (!isSupervisor) return;
+      if (!isSupervisor()) return;
       appState.cierres = (appState.cierres || []).filter((c) => c.id !== id);
       saveLocalState();
       renderTable();
@@ -862,55 +1078,95 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    document.getElementById('btn-role').addEventListener('click', () => {
-      if (isSupervisor) {
-        isSupervisor = false;
-        updateRoleUI();
-        setStatus('Sesión de supervisor cerrada. Modo vendedor activo.', false);
+    document.getElementById('btn-open-login').addEventListener('click', openLoginModal);
+    document.getElementById('btn-close-login').addEventListener('click', closeLoginModal);
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      setSession(null);
+      setStatus('Sesión cerrada.', false);
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-user').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const hash = await hashPassword(pass);
+
+      const found = usersState.find(
+        (u) => u.username.toLowerCase() === username && u.active && u.passwordHash === hash
+      );
+
+      if (!found) {
+        document.getElementById('login-error').textContent = 'Usuario o contraseña incorrectos (o cuenta inactiva).';
         return;
       }
-      const pin = prompt('Ingresa el PIN de supervisor:');
-      if (pin === null) return;
-      if (pin.trim() === getSupervisorPin()) {
-        isSupervisor = true;
-        updateRoleUI();
-        setStatus('Acceso de supervisor activado.', false);
-      } else {
-        setStatus('PIN de supervisor incorrecto.', true);
-      }
+
+      setSession(found);
+      document.getElementById('login-pass').value = '';
+      closeLoginModal();
+      setStatus(`Bienvenido, ${found.name} (${found.role}).`, false);
     });
 
     document.getElementById('btn-toggle-cfg').addEventListener('click', () => {
-      if (!isSupervisor) {
-        setStatus('Solo supervisores pueden abrir Ajustes Nube.', true);
+      if (!isSupervisor()) {
+        setStatus('Solo supervisores pueden abrir Ajustes y Usuarios.', true);
+        openLoginModal();
         return;
       }
       document.getElementById('cfg-panel').classList.toggle('open');
+      renderUsersTable();
     });
 
     document.getElementById('btn-save-cfg').addEventListener('click', async () => {
-      if (!isSupervisor) return;
+      if (!isSupervisor()) return;
       saveCloudCfg(document.getElementById('cfg-gist-id').value, document.getElementById('cfg-token').value);
-      const newPin = document.getElementById('cfg-pin').value.trim();
-      if (newPin) {
-        if (newPin.length < 4) {
-          setStatus('El PIN de supervisor debe tener al menos 4 caracteres.', true);
-          return;
-        }
-        setSupervisorPin(newPin);
-        document.getElementById('cfg-pin').value = '';
-      }
       await syncWithGist();
+    });
+
+    document.getElementById('btn-add-user').addEventListener('click', async () => {
+      if (!isSupervisor()) return;
+      const username = document.getElementById('new-username').value.trim().toLowerCase();
+      const name = document.getElementById('new-fullname').value.trim();
+      const password = document.getElementById('new-password').value;
+      const role = document.getElementById('new-role').value === 'supervisor' ? 'supervisor' : 'vendedor';
+
+      if (!username || !name || password.length < 4) {
+        setStatus('Completa usuario, nombre y contraseña (mín. 4 caracteres).', true);
+        return;
+      }
+
+      const passwordHash = await hashPassword(password);
+      const existing = usersState.find((u) => u.username === username);
+      if (existing) {
+        existing.name = name;
+        existing.passwordHash = passwordHash;
+        existing.role = role;
+        existing.active = true;
+      } else {
+        usersState.push({ username, name, passwordHash, role, active: true });
+      }
+
+      saveUsers();
+      renderUsersTable();
+      document.getElementById('user-form').reset();
+      setStatus(`Usuario ${username} guardado.`, false);
     });
 
     document.getElementById('caja-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!currentUser) {
+        setStatus('Inicia sesión como vendedor o supervisor para guardar.', true);
+        openLoginModal();
+        return;
+      }
+
       const s = calcSummary();
       const cierre = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         fecha: document.getElementById('fecha').value || new Date().toISOString().slice(0, 10),
         turno: document.getElementById('turno').value,
         vendedor: document.getElementById('vendedor').value.trim(),
+        registradoPor: currentUser.username,
         efectivoUsd: s.usd,
         efectivoBs: s.bs,
         punto: s.punto,
@@ -957,9 +1213,14 @@
     });
 
     document.getElementById('btn-limpiar').addEventListener('click', () => {
-      ['vendedor', 'sistema', 'efectivo-usd', 'efectivo-bs', 'punto', 'pmovil', 'nota'].forEach((id) => {
+      ['sistema', 'efectivo-usd', 'efectivo-bs', 'punto', 'pmovil', 'nota'].forEach((id) => {
         document.getElementById(id).value = '';
       });
+      if (!currentUser || currentUser.role === 'supervisor') {
+        document.getElementById('vendedor').value = '';
+      } else {
+        document.getElementById('vendedor').value = currentUser.name;
+      }
       calcSummary();
       setStatus('', false);
     });
@@ -969,12 +1230,12 @@
     document.getElementById('filtro-texto').addEventListener('input', renderTable);
 
     document.getElementById('btn-import').addEventListener('click', () => {
-      if (!isSupervisor) return;
+      if (!isSupervisor()) return;
       document.getElementById('file-import').click();
     });
 
     document.getElementById('file-import').addEventListener('change', async (e) => {
-      if (!isSupervisor) return;
+      if (!isSupervisor()) return;
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       try {
@@ -999,10 +1260,15 @@
     document.getElementById('fecha').value = new Date().toISOString().slice(0, 10);
     document.getElementById('cfg-gist-id').value = cloudCfg.gistId;
     document.getElementById('cfg-token').value = cloudCfg.token;
-    updateNetBadge();
-    updateRoleUI();
-    calcSummary();
-    if (cloudCfg.gistId && cloudCfg.token) syncWithGist();
+
+    (async () => {
+      await initUsers();
+      updateNetBadge();
+      updateRoleUI();
+      calcSummary();
+      if (!currentUser) openLoginModal();
+      if (cloudCfg.gistId && cloudCfg.token) syncWithGist();
+    })();
 
     window.addEventListener('online', async () => {
       updateNetBadge();
@@ -1015,7 +1281,7 @@
 
     if ('serviceWorker' in navigator && window.isSecureContext) {
       const swCode = `
-        const CACHE_NAME = 'unitas-cierre-v4';
+        const CACHE_NAME = 'unitas-cierre-v5';
         self.addEventListener('install', (event) => {
           event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])));
           self.skipWaiting();
@@ -1050,5 +1316,3 @@
   </script>
 </body>
 </html>
-
-
