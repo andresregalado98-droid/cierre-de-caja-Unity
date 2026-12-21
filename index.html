@@ -2,1317 +2,1519 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cierre de Caja — Farmacia Unitas Norte C.A.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Unity · Cierre Diario de Caja | Farmacia Unitas Norte, C.A.</title>
   <style>
     :root {
-      --brand-dark: #14532d;
-      --brand: #15803d;
-      --brand-hover: #166534;
-      --brand-soft: #dcfce7;
-      --bg: #eef4f0;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --surface-alt: #f8faf9;
+      --border: #dfe5e2;
+      --text: #16241d;
+      --muted: #5c6e65;
+      --primary: #145338;
+      --primary-hover: #0f3f2a;
+      --primary-soft: #e6f2ec;
+      --accent: #1d7a52;
       --danger: #b91c1c;
-      --warn: #b45309;
+      --danger-soft: #fef2f2;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --info: #1d4ed8;
+      --info-soft: #eff6ff;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(22, 36, 29, 0.05);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 48px; }
 
-    body {
-      margin: 0;
-      padding: 0 0 32px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    .topbar-banner {
-      background: linear-gradient(135deg, #124b29 0%, #1d6b3d 100%);
-      color: #ffffff;
-      padding: 14px 16px;
-      box-shadow: 0 2px 10px rgba(18, 75, 41, 0.22);
-      margin-bottom: 18px;
-    }
-
-    .topbar-inner {
-      max-width: 1140px;
-      margin: 0 auto;
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 18px;
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .logo-badge {
-      height: 48px;
-      padding: 4px 10px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo-wrap {
+      height: 40px;
+      padding: 3px 8px;
       border-radius: 10px;
-      background: #ffffff;
+      border: 1px solid var(--border);
+      background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       flex-shrink: 0;
     }
-
-    .logo-badge.hidden {
-      display: none;
-    }
-
-    .logo-badge img {
+    .brand-logo-wrap img {
       height: 100%;
       width: auto;
-      max-width: 180px;
+      max-width: 135px;
       object-fit: contain;
       display: block;
     }
-
-    .brand-titles h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      line-height: 1.15;
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      flex-shrink: 0;
     }
+    .brand-title { font-weight: 700; font-size: 15px; color: var(--text); }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
 
-    .brand-titles p {
-      margin: 3px 0 0;
-      font-size: 12.5px;
-      color: #d1fae5;
-      line-height: 1.2;
-    }
-
-    .status-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      cursor: pointer; transition: .15s;
     }
+    .pill:hover { border-color: var(--primary); }
+    .pill.role-sup { background: var(--primary-soft); color: var(--primary); border-color: #bfe0cf; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+    .dot.ok { background: #16a34a; }
+    .dot.err { background: #dc2626; }
 
-    .role-pill {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.45);
+    /* Layout */
+    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+
+    /* Login Screen */
+    .login-wrap {
+      max-width: 460px;
+      margin: 34px auto;
+      padding: 0 16px;
     }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #fca5a5;
+    .role-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--surface-alt); padding: 5px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 16px;
     }
-
-    .dot.ok {
-      background: #4ade80;
+    .role-btn {
+      padding: 9px 10px; border: none; border-radius: 9px; background: transparent;
+      font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: .15s;
     }
+    .role-btn.active { background: var(--primary); color: #fff; }
 
-    .btn-top {
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      cursor: pointer;
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 18px;
+      background: var(--surface); padding: 6px; border-radius: 12px;
+      border: 1px solid var(--border);
     }
-
-    .btn-top:hover {
-      background: rgba(255, 255, 255, 0.22);
+    .tab-btn {
+      flex: 1; padding: 10px 14px; border: none; border-radius: 9px;
+      background: transparent; color: var(--muted); font-weight: 600; font-size: 13.5px;
+      cursor: pointer; transition: .15s;
     }
+    .tab-btn.active { background: var(--primary); color: #fff; }
 
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
+    /* Cards */
     .card {
-      background: var(--card);
-      border: 1px solid #d7e3dc;
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(18, 75, 41, 0.05);
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      gap: 8px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .section-tag {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+      padding: 3px 8px; border-radius: 6px; background: var(--primary-soft); color: var(--primary);
     }
 
-    .section-title {
-      margin: 0 0 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--brand-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
+    /* Form grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
-    .cfg-panel {
-      display: none;
-      margin-bottom: 16px;
-      padding: 14px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px dashed var(--brand);
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      font-size: 14px; transition: border-color .15s;
     }
-
-    .cfg-panel.open {
-      display: block;
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 83, 56, 0.1);
     }
+    input[readonly] { background: var(--surface-alt); font-weight: 700; color: var(--text); }
 
-    .users-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 15px;
+    /* Payment Rows */
+    .pay-row {
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #ffffff;
-      color: var(--text);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
-
-    .field input:focus,
-    .field select:focus {
-      outline: none;
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    .pay-row-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--text);
+      gap: 8px; flex-wrap: wrap;
     }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin: 16px 0;
+    .eq-badge {
+      font-size: 12.5px; font-weight: 700; color: var(--primary);
+      background: var(--primary-soft); padding: 3px 9px; border-radius: 999px;
     }
+    .sub-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .kpi-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 14px 16px;
+    /* Totals Boxes */
+    .subtotal-bar {
+      margin-top: 14px; padding: 14px 16px; border-radius: 12px;
+      background: var(--primary-soft); border: 1px solid #bfe0cf;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
+    .subtotal-bar .lbl { font-size: 13.5px; font-weight: 700; color: var(--primary); }
+    .subtotal-bar .val { font-size: 19px; font-weight: 800; color: var(--primary); }
 
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
+    .grand-total-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 680px) { .grand-total-grid { grid-template-columns: 1fr; } }
+
+    .grand-box {
+      padding: 16px; border-radius: 12px; background: var(--primary); color: #fff;
     }
+    .grand-box.usd { background: #1e3a2f; }
+    .grand-box .lbl { font-size: 12px; opacity: .88; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+    .grand-box .val { font-size: 23px; font-weight: 800; margin-top: 4px; }
+    .grand-box .sub { font-size: 11.5px; opacity: .82; margin-top: 2px; }
 
-    .kpi-val {
-      font-size: 26px;
-      font-weight: 900;
-      margin-top: 4px;
-      color: var(--text);
+    /* Auditor Status Box */
+    .diff-box {
+      padding: 12px 14px; border-radius: 10px; font-weight: 700; font-size: 15px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: space-between; align-items: center;
     }
+    .diff-box.ok { background: var(--primary-soft); color: var(--primary); border-color: #bfe0cf; }
+    .diff-box.faltante { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .diff-box.sobrante { background: var(--info-soft); color: var(--info); border-color: #bfdbfe; }
 
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
+    /* Buttons */
+    .btn {
+      padding: 11px 16px; border-radius: 10px; border: none; font-weight: 700;
+      font-size: 14px; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 7px; transition: .15s;
     }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
 
-    .badge-estado {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      background: var(--brand-soft);
-      color: var(--brand-dark);
+    .actions-footer { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+
+    /* History List & User Rows */
+    .history-item, .user-row {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; background: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+    .status-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
     }
+    .status-verificado { background: var(--primary-soft); color: var(--primary); }
+    .status-noverificado { background: var(--warning-soft); color: var(--warning); }
 
-    button {
-      padding: 10px 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #f8fafc;
-    }
-
-    button.primary {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #ffffff;
-    }
-
-    button.primary:hover {
-      background: var(--brand-hover);
-    }
-
-    button.small {
-      padding: 5px 9px;
-      font-size: 12px;
-    }
-
-    button.danger {
-      color: var(--danger);
-      border-color: #fecaca;
-      background: #fef2f2;
-    }
-
-    .status-text {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--brand-dark);
-    }
-
-    .history-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .history-head h2 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--brand-dark);
-      text-transform: uppercase;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 10px;
-      border-bottom: 1px solid #e2e8f0;
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 700;
-    }
-
-    .tag-ok {
-      background: var(--brand-soft);
-      color: var(--brand-dark);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .tag-pend {
-      background: #fef3c7;
-      color: var(--warn);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
+    /* Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
+      position: fixed; inset: 0; background: rgba(15, 23, 20, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 460px; width: 100%;
+      padding: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.18);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 16px; font-weight: 700; }
+    .close-x { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
 
-    .modal-backdrop.open {
-      display: flex;
+    /* Toast Notification */
+    .toast-msg {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--primary); color: #fff; padding: 12px 18px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 200; max-width: 92%; text-align: center; transition: opacity .2s;
     }
+    .toast-msg.err { background: var(--danger); }
 
-    .modal-card {
-      width: 100%;
-      max-width: 400px;
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 20px;
-      border: 1px solid #d7e3dc;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    .hidden { display: none !important; }
+    .alert-msg {
+      padding: 10px 12px; border-radius: 9px; font-size: 12.5px; margin-top: 10px;
+      background: var(--primary-soft); color: var(--primary); font-weight: 600;
     }
-
-    .modal-card h2 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      color: var(--brand-dark);
-    }
-
-    .modal-card p {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .modal-error {
-      margin-top: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--danger);
-      min-height: 18px;
-    }
-
-    @media (max-width: 820px) {
-      .grid-4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .kpis {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .grid-4 {
-        grid-template-columns: 1fr;
-      }
-    }
+    .alert-msg.err { background: var(--danger-soft); color: var(--danger); }
   </style>
 </head>
 <body>
-  <div id="login-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <h2>Acceso — Farmacia Unitas Norte</h2>
-      <p>Ingresa tu usuario y contraseña de vendedor o supervisor.</p>
-      <form id="login-form">
-        <div class="field" style="margin-bottom: 10px;">
-          <label for="login-user">Usuario</label>
-          <input id="login-user" type="text" autocomplete="username" required placeholder="Ej. vendedor1 o admin" />
-        </div>
-        <div class="field" style="margin-bottom: 12px;">
-          <label for="login-pass">Contraseña</label>
-          <input id="login-pass" type="password" autocomplete="current-password" required placeholder="••••••••" />
-        </div>
-        <div class="actions">
-          <button type="submit" class="primary" style="flex: 1;">Entrar</button>
-          <button id="btn-close-login" type="button">Cancelar</button>
-        </div>
-        <div id="login-error" class="modal-error"></div>
-      </form>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo-wrap" id="brandLogoWrap">
+      <img id="brandLogoImg" src="logo.jpg" alt="Farmacia Unitas Norte, C.A." />
+    </div>
+    <div class="brand-badge hidden" id="brandBadgeFallback">U</div>
+    <div>
+      <div class="brand-title">Unity · Cierre Diario de Caja</div>
+      <div class="brand-sub">Farmacia Unitas Norte, C.A. · RIF J-29812088-6</div>
     </div>
   </div>
+  <div class="header-actions">
+    <span class="pill role-sup hidden" id="activeUserPill"></span>
+    <button class="pill" id="btnOpenCloud" type="button">
+      <span class="dot" id="cloudDot"></span>
+      <span id="cloudStatusText">Nube: Conectar</span>
+    </button>
+    <button class="pill hidden" id="btnLogout" type="button">Salir</button>
+  </div>
+</header>
 
-  <header class="topbar-banner">
-    <div class="topbar-inner">
-      <div class="brand-box">
-        <div id="logo-badge" class="logo-badge">
-          <img id="logo-img" src="logo.jpg" alt="Farmacia Unitas Norte C.A." />
-        </div>
-        <div class="brand-titles">
-          <h1>FARMACIA UNITAS NORTE C.A.</h1>
-          <p>Cierre de Caja — Turnos y Ventas</p>
-        </div>
-      </div>
-
-      <div class="status-actions">
-        <span id="role-pill" class="pill role-pill">Sin sesión</span>
-        <button id="btn-open-login" type="button" class="btn-top">Cambiar Usuario</button>
-        <button id="btn-logout" type="button" class="btn-top" style="display:none;">Salir</button>
-        <span class="pill">
-          <span id="cloud-dot" class="dot"></span>
-          <span id="cloud-label">Nube: Sin configurar</span>
-        </span>
-        <span id="net-pill" class="pill">Modo: Conectado</span>
-        <button id="btn-sync" type="button" class="btn-top">Sincronizar</button>
-        <button id="btn-toggle-cfg" type="button" class="btn-top">Ajustes y Usuarios</button>
-        <button id="btn-export-top" type="button" class="btn-top">Exportar JSON</button>
-      </div>
+<!-- PANTALLA DE ACCESO (VENDEDORES Y 3 SUPERVISORES) -->
+<div id="loginView" class="login-wrap">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Iniciar Sesión en Caja</div>
+      <span class="section-tag">Control de Acceso</span>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="card">
-      <div id="cfg-panel" class="cfg-panel">
-        <h3 class="section-title" style="margin-bottom: 10px;">Nube GitHub Gist</h3>
-        <div class="grid-4">
-          <div class="field" style="grid-column: span 2;">
-            <label for="cfg-gist-id">ID del Gist (archivo unitas_cierres.json)</label>
-            <input id="cfg-gist-id" type="text" placeholder="Ej. a1b2c3d4..." autocomplete="off" />
-          </div>
-          <div class="field" style="grid-column: span 2;">
-            <label for="cfg-token">Token de GitHub (classic con scope gist)</label>
-            <input id="cfg-token" type="password" placeholder="ghp_..." autocomplete="off" />
-          </div>
-        </div>
-        <div class="actions">
-          <button id="btn-save-cfg" type="button" class="primary small">Guardar Nube y Sincronizar</button>
-          <button id="btn-import" type="button" class="small">Importar JSON</button>
-          <input id="file-import" type="file" accept=".json,application/json" style="display:none;" />
-        </div>
+    <div class="role-switch">
+      <button type="button" class="role-btn active" id="roleBtnVend">Vendedor / Cajero</button>
+      <button type="button" class="role-btn" id="roleBtnSup">Supervisor / Auditor</button>
+    </div>
 
-        <div class="users-box">
-          <h3 class="section-title" style="margin-bottom: 10px;">Usuarios (Vendedores y Supervisores)</h3>
-          <form id="user-form" class="grid-4">
-            <div class="field">
-              <label for="new-username">Usuario (login)</label>
-              <input id="new-username" type="text" required placeholder="Ej. maria.g" />
-            </div>
-            <div class="field">
-              <label for="new-fullname">Nombre Visible</label>
-              <input id="new-fullname" type="text" required placeholder="Ej. Maria G." />
-            </div>
-            <div class="field">
-              <label for="new-password">Contraseña</label>
-              <input id="new-password" type="password" required placeholder="Mín. 4 caracteres" />
-            </div>
-            <div class="field">
-              <label for="new-role">Rol</label>
-              <select id="new-role">
-                <option value="vendedor">Vendedor</option>
-                <option value="supervisor">Supervisor</option>
-              </select>
-            </div>
-          </form>
-          <div class="actions" style="margin-bottom: 12px;">
-            <button id="btn-add-user" type="button" class="primary small">Agregar / Actualizar Usuario</button>
+    <!-- Acceso Vendedor -->
+    <form id="loginVendForm">
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="loginVendSelect">Selecciona tu Usuario de Vendedor</label>
+        <select id="loginVendSelect" required></select>
+      </div>
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="loginVendPin">PIN de Vendedor (4 dígitos)</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="loginVendPin" placeholder="••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Entrar a Registrar Cierre</button>
+    </form>
+
+    <!-- Acceso Supervisor -->
+    <form id="loginSupForm" class="hidden">
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="loginSupSelect">Selecciona Supervisor (3 cuentas)</label>
+        <select id="loginSupSelect" required></select>
+      </div>
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="loginSupPin">PIN de Supervisor</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="loginSupPin" placeholder="••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Entrar como Supervisor</button>
+    </form>
+
+    <div id="loginError" class="alert-msg err hidden"></div>
+    <p style="font-size:11.5px; color:var(--muted); margin-top:14px; text-align:center;">
+      Los vendedores solo pueden cargar su cierre diario. Historial y Auditoría son exclusivos para los 3 supervisores.
+    </p>
+  </div>
+</div>
+
+<!-- APLICACIÓN PRINCIPAL -->
+<div id="appView" class="container hidden">
+  <!-- Barra de pestañas: SOLO VISIBLE PARA SUPERVISORES -->
+  <div class="tabs hidden" id="supervisorTabs">
+    <button class="tab-btn active" data-tab="formTab" type="button">Formulario de Cierre</button>
+    <button class="tab-btn" data-tab="historyTab" type="button">Historial y Auditoría (<span id="countCierres">0</span>)</button>
+    <button class="tab-btn" data-tab="usersTab" type="button">Usuarios y PINs</button>
+  </div>
+
+  <!-- TAB 1: FORMULARIO DE CIERRE -->
+  <div id="formTab">
+    <form id="cierreForm">
+      <input type="hidden" id="editId" value="" />
+
+      <!-- DATOS DEL TURNO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Datos del Turno</div>
+          <span class="section-tag" id="formModeTag">Nuevo Registro</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="vendedorNombre">Nombre del Vendedor / Cajero *</label>
+            <input type="text" id="vendedorNombre" required />
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Usuario</th>
-                  <th>Nombre</th>
-                  <th>Rol</th>
-                  <th>Estado</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-users"></tbody>
-            </table>
+          <div class="field">
+            <label for="fechaCierre">Fecha *</label>
+            <input type="date" id="fechaCierre" required />
           </div>
         </div>
       </div>
 
-      <h2 class="section-title">+ Nuevo Cierre de Caja</h2>
+      <!-- APARTADO 1: DINERO EN EFECTIVO RECIBIDO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Dinero en Efectivo y Transferencias Recibidas</div>
+          <span class="section-tag">Conversión a Bs</span>
+        </div>
 
-      <form id="caja-form">
-        <div class="grid-4">
-          <div class="field">
-            <label for="fecha">Fecha</label>
-            <input id="fecha" type="date" required />
+        <!-- Bolívares en Efectivo -->
+        <div class="pay-row">
+          <div class="pay-row-head">
+            <span>Bolívares en Efectivo (Bs)</span>
+            <span class="eq-badge" id="eqBsEfectivo">0,00 Bs</span>
           </div>
           <div class="field">
-            <label for="turno">Turno / Caja</label>
-            <select id="turno">
-              <option value="Mañana — Caja 1">Mañana — Caja 1</option>
-              <option value="Tarde — Caja 1">Tarde — Caja 1</option>
-              <option value="Noche — Caja 1">Noche — Caja 1</option>
-              <option value="Mañana — Caja 2">Mañana — Caja 2</option>
-              <option value="Tarde — Caja 2">Tarde — Caja 2</option>
+            <label for="bsEfectivo">Monto recibido en bolívares en efectivo (Bs)</label>
+            <input type="number" step="0.01" min="0" id="bsEfectivo" placeholder="0.00" />
+          </div>
+        </div>
+
+        <!-- Pago Móvil -->
+        <div class="pay-row">
+          <div class="pay-row-head">
+            <span>Pago Móvil (Bs)</span>
+            <span class="eq-badge" id="eqPagoMovil">0 oper. · 0,00 Bs</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="pmCantidad">Cantidad de Pago Móvil (N° operaciones)</label>
+              <input type="number" step="1" min="0" id="pmCantidad" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="pmMonto">Monto total recibido en Pago Móvil (Bs)</label>
+              <input type="number" step="0.01" min="0" id="pmMonto" placeholder="0.00" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasa del Día en Pesos -->
+        <div class="pay-row" style="background: #f3faf6; border-color: #bfe0cf;">
+          <div class="pay-row-head">
+            <span>Tasa del Día en Pesos (COP) <small style="font-weight:500;color:var(--muted)">(Aplica a Pesos Efectivo, Bancolombia y Gastos en Pesos)</small></span>
+          </div>
+          <div class="field">
+            <label for="tasaPesos">Tasa del día en pesos</label>
+            <input type="number" step="0.0001" min="0" id="tasaPesos" placeholder="Ej. 20" />
+          </div>
+        </div>
+
+        <!-- Pesos Colombianos Efectivo -->
+        <div class="pay-row">
+          <div class="pay-row-head">
+            <span>Pesos Colombianos en Efectivo (COP ÷ Tasa Pesos)</span>
+            <span class="eq-badge" id="eqPesos">0,00 Bs</span>
+          </div>
+          <div class="field">
+            <label for="montoPesos">Cantidad de pesos recibidos (COP)</label>
+            <input type="number" step="0.01" min="0" id="montoPesos" placeholder="0.00" />
+          </div>
+        </div>
+
+        <!-- Bancolombia -->
+        <div class="pay-row">
+          <div class="pay-row-head">
+            <span>Bancolombia (COP ÷ Tasa Pesos)</span>
+            <span class="eq-badge" id="eqBancolombia">0,00 Bs</span>
+          </div>
+          <div class="field">
+            <label for="montoBancolombia">Cantidad recibida en Bancolombia (COP)</label>
+            <input type="number" step="0.01" min="0" id="montoBancolombia" placeholder="0.00" />
+          </div>
+        </div>
+
+        <!-- Tasa del Día en Dólares -->
+        <div class="pay-row" style="background: #f3faf6; border-color: #bfe0cf;">
+          <div class="pay-row-head">
+            <span>Tasa del Día en Dólares (Bs/$) <small style="font-weight:500;color:var(--muted)">(Aplica a Dólares Efectivo, Zelle, Binance y Gastos $)</small></span>
+          </div>
+          <div class="field">
+            <label for="tasaDolares">Tasa del día en dólares (Bs/$)</label>
+            <input type="number" step="0.01" min="0" id="tasaDolares" placeholder="Ej. 48.50" />
+          </div>
+        </div>
+
+        <!-- Dólares Efectivo -->
+        <div class="pay-row">
+          <div class="pay-row-head">
+            <span>Dólares en Efectivo (USD × Tasa Dólar)</span>
+            <span class="eq-badge" id="eqDolares">0,00 Bs</span>
+          </div>
+          <div class="field">
+            <label for="montoDolares">Cantidad de dólares recibidos ($)</label>
+            <input type="number" step="0.01" min="0" id="montoDolares" placeholder="0.00" />
+          </div>
+        </div>
+
+        <!-- Zelle -->
+        <div class="pay-row">
+          <div class="pay-row-head">
+            <span>Zelle (USD × Tasa Dólar)</span>
+            <span class="eq-badge" id="eqZelle">0,00 Bs</span>
+          </div>
+          <div class="field">
+            <label for="montoZelle">Cantidad de dólares recibidos en Zelle ($)</label>
+            <input type="number" step="0.01" min="0" id="montoZelle" placeholder="0.00" />
+          </div>
+        </div>
+
+        <!-- Binance -->
+        <div class="pay-row">
+          <div class="pay-row-head">
+            <span>Binance (USDT × Tasa Dólar)</span>
+            <span class="eq-badge" id="eqBinance">0,00 Bs</span>
+          </div>
+          <div class="field">
+            <label for="montoBinance">Cantidad recibida en Binance ($)</label>
+            <input type="number" step="0.01" min="0" id="montoBinance" placeholder="0.00" />
+          </div>
+        </div>
+
+        <!-- Gastos en Efectivo Multimoneda -->
+        <div class="pay-row" style="border-color: #bfe0cf; background: #f3faf6;">
+          <div class="pay-row-head">
+            <span>Gastos en Efectivo (Bs, Pesos o Dólares) <small style="font-weight:500;color:var(--muted)">(Se totaliza en Bs y se suma al total)</small></span>
+            <span class="eq-badge" id="eqGastosTotal">Total Gastos: 0,00 Bs</span>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="gastosBs">Gastos en Bolívares (Bs)</label>
+              <input type="number" step="0.01" min="0" id="gastosBs" placeholder="0.00" />
+            </div>
+            <div class="field">
+              <label for="gastosPesos">Gastos en Pesos (COP)</label>
+              <input type="number" step="0.01" min="0" id="gastosPesos" placeholder="0.00" />
+              <div class="sub-hint" id="hintGastosPesos">÷ tasa pesos = 0,00 Bs</div>
+            </div>
+            <div class="field">
+              <label for="gastosDolares">Gastos en Dólares ($)</label>
+              <input type="number" step="0.01" min="0" id="gastosDolares" placeholder="0.00" />
+              <div class="sub-hint" id="hintGastosDolares">× tasa dólar = 0,00 Bs</div>
+            </div>
+          </div>
+          <div class="field" style="margin-top: 10px;">
+            <label for="gastosDetalle">Detalle o motivo de los gastos (opcional)</label>
+            <input type="text" id="gastosDetalle" placeholder="Ej. Hielo, agua, mensajería, insumos..." />
+          </div>
+        </div>
+
+        <div class="subtotal-bar">
+          <span class="lbl">Dinero en Efectivo Recibido (Total Apartado 1)</span>
+          <span class="val" id="totalEfectivoRecibido">0,00 Bs</span>
+        </div>
+      </div>
+
+      <!-- APARTADO 2: CIERRE DE PUNTO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">2. Cierre de Punto</div>
+          <span class="section-tag">3 Bancos</span>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="puntoBanco1">Banco 1 (Bs)</label>
+            <input type="number" step="0.01" min="0" id="puntoBanco1" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="puntoBanco2">Banco 2 (Bs)</label>
+            <input type="number" step="0.01" min="0" id="puntoBanco2" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="puntoBanco3">Banco 3 (Bs)</label>
+            <input type="number" step="0.01" min="0" id="puntoBanco3" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="subtotal-bar">
+          <span class="lbl">Total de Cierre de Punto</span>
+          <span class="val" id="totalCierrePunto">0,00 Bs</span>
+        </div>
+
+        <!-- TOTALES CONSOLIDADOS -->
+        <div class="grand-total-grid">
+          <div class="grand-box">
+            <div class="lbl">Total General Recibido (Efectivo + Punto)</div>
+            <div class="val" id="totalGeneralBs">0,00 Bs</div>
+            <div class="sub">Suma total del turno en bolívares</div>
+          </div>
+          <div class="grand-box usd">
+            <div class="lbl">Total General en Dólares (÷ Tasa Dólar)</div>
+            <div class="val" id="totalGeneralUsd">$ 0.00</div>
+            <div class="sub" id="tasaRefLabel">Ingresa la tasa del día en dólares</div>
+          </div>
+        </div>
+
+        <!-- Botón de guardado para VENDEDORES -->
+        <div class="actions-footer" id="vendorSubmitBox">
+          <button type="button" class="btn btn-outline" id="btnLimpiarFormVend">Limpiar</button>
+          <button type="submit" class="btn btn-primary">Enviar Cierre de Caja</button>
+        </div>
+      </div>
+
+      <!-- APARTADO 3: AUDITORÍA Y CUADRE FINAL (SOLO SUPERVISORES) -->
+      <div class="card hidden" id="auditoriaCard">
+        <div class="card-header">
+          <div class="card-title">3. Auditoría y Cuadre Final</div>
+          <span class="section-tag">Exclusivo Supervisor</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="montoSistema">Monto del Sistema (Bs) — Auditor</label>
+            <input type="number" step="0.01" min="0" id="montoSistema" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="estadoVerificacion">Estado de Auditoría</label>
+            <select id="estadoVerificacion">
+              <option value="No verificado" selected>No verificado</option>
+              <option value="Verificado">Verificado</option>
             </select>
           </div>
-          <div class="field">
-            <label for="vendedor">Vendedor / Cajero</label>
-            <input id="vendedor" type="text" placeholder="Nombre del vendedor" required />
-          </div>
-          <div class="field">
-            <label for="sistema">Total Sistema</label>
-            <input id="sistema" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </div>
+
+        <div class="field" style="margin-top: 12px;">
+          <label>Monto Faltante o Sobrante (Total Recibido − Monto del Sistema)</label>
+          <div class="diff-box" id="diffBox">
+            <span id="diffLabel">Sin monto del sistema</span>
+            <span id="diffValor">0,00 Bs</span>
           </div>
         </div>
 
-        <div class="grid-4">
-          <div class="field">
-            <label for="efectivo-usd">Efectivo Divisas ($)</label>
-            <input id="efectivo-usd" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-          </div>
-          <div class="field">
-            <label for="efectivo-bs">Efectivo Bolívares (Bs.)</label>
-            <input id="efectivo-bs" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-          </div>
-          <div class="field">
-            <label for="punto">Punto de Venta / Tarjeta</label>
-            <input id="punto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-          </div>
-          <div class="field">
-            <label for="pmovil">Pago Móvil / Transf.</label>
-            <input id="pmovil" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-          </div>
+        <div class="actions-footer">
+          <button type="button" class="btn btn-outline" id="btnLimpiarFormSup">Limpiar Formulario</button>
+          <button type="submit" class="btn btn-primary" id="btnGuardarCierreSup">Guardar / Auditar Cierre</button>
         </div>
+      </div>
+    </form>
+  </div>
 
-        <div class="field" style="margin-bottom: 12px;">
-          <label for="nota">Observaciones / Novedades</label>
-          <input id="nota" type="text" placeholder="Ej. Vueltos pendientes, billete deteriorado de 5$, todo en orden" />
+  <!-- TAB 2: HISTORIAL Y AUDITORÍA (SOLO SUPERVISORES) -->
+  <div id="historyTab" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Filtros de Auditoría</div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Exportar CSV (Excel)</button>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="filtroFecha">Filtrar por Fecha</label>
+          <input type="date" id="filtroFecha" />
         </div>
-
-        <div class="kpis">
-          <div class="kpi-card">
-            <div class="kpi-label">Total Contado</div>
-            <div id="kpi-contado" class="kpi-val">0.00 $</div>
-            <div class="kpi-sub">Divisas + Punto + Pago Móvil (Bs. en detalle)</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Total Sistema</div>
-            <div id="kpi-sistema" class="kpi-val">0.00 $</div>
-            <div class="kpi-sub">Referencia del turno</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Diferencia</div>
-            <div id="kpi-diff" class="kpi-val">0.00 $</div>
-            <span id="kpi-badge" class="badge-estado">CUADRADO</span>
-          </div>
+        <div class="field">
+          <label for="filtroVendedor">Filtrar por Vendedor</label>
+          <input type="text" id="filtroVendedor" placeholder="Todos los vendedores..." />
         </div>
+        <div class="field">
+          <label for="filtroEstado">Estado de Auditoría</label>
+          <select id="filtroEstado">
+            <option value="">Todos</option>
+            <option value="No verificado">No verificado</option>
+            <option value="Verificado">Verificado</option>
+          </select>
+        </div>
+      </div>
+    </div>
 
-        <div class="actions">
-          <button type="submit" class="primary">Guardar Cierre (Nube)</button>
-          <button id="btn-copiar" type="button">Copiar Resumen WhatsApp</button>
-          <button id="btn-limpiar" type="button">Limpiar Formulario</button>
-          <span id="status-line" class="status-text"></span>
+    <div id="listaCierres"></div>
+  </div>
+
+  <!-- TAB 3: GESTIÓN DE USUARIOS (3 SUPERVISORES + VENDEDORES) -->
+  <div id="usersTab" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Los 3 Usuarios de Supervisor / Auditor</div>
+        <span class="section-tag">3 Cuentas Fijas</span>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+        Personaliza el nombre y el PIN de cada uno de los 3 supervisores. Los cambios se sincronizan automáticamente en la nube.
+      </p>
+      <div id="listaSupervisores"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Usuarios de Vendedores / Cajeros</div>
+        <span class="section-tag">Solo Cierre de Caja</span>
+      </div>
+      <form id="addVendedorForm" class="grid-3" style="margin-bottom: 14px;">
+        <div class="field">
+          <label for="newVendName">Nombre del Vendedor</label>
+          <input type="text" id="newVendName" placeholder="Ej. Carlos Gómez" required />
+        </div>
+        <div class="field">
+          <label for="newVendPin">PIN de Acceso (4 dígitos)</label>
+          <input type="text" inputmode="numeric" maxlength="6" id="newVendPin" placeholder="Ej. 1234" required />
+        </div>
+        <div class="field" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary">Agregar Vendedor</button>
         </div>
       </form>
-    </section>
+      <div id="listaVendedores"></div>
+    </div>
+  </div>
+</div>
 
-    <section class="card">
-      <div class="history-head">
-        <h2>Cierres Registrados (Historial)</h2>
-        <input id="filtro-texto" type="search" placeholder="Buscar por fecha, turno o vendedor..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;min-width:250px;" />
+<!-- MODAL NUBE GITHUB GIST -->
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Sincronización en la Nube (GitHub Gist)</h3>
+      <button class="close-x" id="btnCloseCloud" type="button">&times;</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+      Conecta el <strong>Gist privado de Caja</strong> para sincronizar cierres, supervisores y vendedores entre todos los teléfonos y computadoras.
+    </p>
+    <div class="field" style="margin-bottom:10px;">
+      <label for="ghToken">1. GitHub Personal Access Token (permiso: gist)</label>
+      <input type="password" id="ghToken" placeholder="ghp_..." />
+    </div>
+    <div class="field">
+      <label for="ghGistId">2. ID del Gist de Caja (déjalo vacío en el 1er equipo para crearlo)</label>
+      <input type="text" id="ghGistId" placeholder="Ej: a1b2c3d4e5f6g7h8i9j0" />
+    </div>
+    <div id="cloudFeedback" class="alert-msg hidden"></div>
+    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-danger btn-sm" id="btnDisconnectCloud">Desconectar</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnCancelCloud">Cancelar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSyncCloud">Conectar y Sincronizar</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Turno</th>
-              <th>Vendedor</th>
-              <th>Total Sistema</th>
-              <th>Efectivo Divisas ($)</th>
-              <th>Efectivo Bs.</th>
-              <th>Diferencia</th>
-              <th>Status</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-cierres"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+    </div>
+  </div>
+</div>
 
-  <script>
-    const STORAGE_KEY = 'unitas_cierres_v2';
-    const CFG_KEY = 'unitas_cierres_cfg_v1';
-    const USERS_KEY = 'unitas_users_v1';
-    const SESSION_KEY = 'unitas_session_v1';
-    const GIST_FILENAME = 'unitas_cierres.json';
+<!-- MODAL CONFIRMACIÓN PERSONALIZADO -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width: 380px;">
+    <div class="modal-head">
+      <h3>Confirmar Acción</h3>
+      <button class="close-x" id="btnCloseConfirm" type="button">&times;</button>
+    </div>
+    <p id="confirmText" style="font-size: 13.5px; color: var(--text); margin-bottom: 16px;"></p>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn btn-outline btn-sm" id="btnCancelConfirm">Cancelar</button>
+      <button type="button" class="btn btn-danger btn-sm" id="btnAcceptConfirm">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
 
-    const DEFAULT_USERS = [
-      { username: 'admin', name: 'Supervisor Principal', passwordHash: '', role: 'supervisor', active: true },
-      { username: 'vendedor1', name: 'Vendedor Turno', passwordHash: '', role: 'vendedor', active: true }
+<div id="toastBox" class="toast-msg hidden"></div>
+
+<script>
+  const STORAGE_KEY = 'unitas_caja_cierres_v4';
+  const USERS_KEY = 'unitas_caja_users_v4';
+  const CLOUD_KEY = 'unitas_caja_cloud_v1';
+  const SESSION_KEY = 'unitas_caja_session_v4';
+  const GIST_FILENAME = 'unitas_caja_cierres.json';
+
+  const DEFAULT_USERS = {
+    supervisors: [
+      { id: 'sup_1', name: 'Supervisor 1', pin: '1001' },
+      { id: 'sup_2', name: 'Supervisor 2', pin: '2002' },
+      { id: 'sup_3', name: 'Supervisor 3', pin: '3003' }
+    ],
+    vendors: [
+      { id: 'vend_1', name: 'Vendedor 1', pin: '1111' },
+      { id: 'vend_2', name: 'Vendedor 2', pin: '2222' }
+    ],
+    updatedAt: new Date().toISOString()
+  };
+
+  function cloneDefaultUsers() {
+    return {
+      supervisors: DEFAULT_USERS.supervisors.map((u) => ({ ...u })),
+      vendors: DEFAULT_USERS.vendors.map((u) => ({ ...u })),
+      updatedAt: DEFAULT_USERS.updatedAt
+    };
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let cierres = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let usersData = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || cloneDefaultUsers();
+  if (!Array.isArray(usersData.supervisors) || usersData.supervisors.length !== 3) {
+    usersData.supervisors = cloneDefaultUsers().supervisors;
+  }
+  if (!Array.isArray(usersData.vendors)) {
+    usersData.vendors = cloneDefaultUsers().vendors;
+  }
+  let cloudCfg = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{"token":"","gistId":""}');
+  let currentUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => parseFloat($(id).value) || 0;
+
+  (function initLogo() {
+    const img = $('brandLogoImg');
+    const wrap = $('brandLogoWrap');
+    const fallback = $('brandBadgeFallback');
+    let triedPng = false;
+    img.addEventListener('error', () => {
+      if (!triedPng) {
+        triedPng = true;
+        img.src = 'logo.png';
+      } else {
+        wrap.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    });
+  })();
+
+  let toastTimer = null;
+  function showToast(msg, isErr = false) {
+    const box = $('toastBox');
+    box.textContent = msg;
+    box.className = 'toast-msg' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+  }
+
+  let confirmCallback = null;
+  function askConfirm(text, onConfirm) {
+    $('confirmText').textContent = text;
+    confirmCallback = onConfirm;
+    $('confirmModal').classList.add('open');
+  }
+  $('btnCloseConfirm').addEventListener('click', () => $('confirmModal').classList.remove('open'));
+  $('btnCancelConfirm').addEventListener('click', () => $('confirmModal').classList.remove('open'));
+  $('btnAcceptConfirm').addEventListener('click', async () => {
+    $('confirmModal').classList.remove('open');
+    if (confirmCallback) await confirmCallback();
+  });
+
+  function fmtBs(n) {
+    return (Number(n) || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs';
+  }
+  function fmtUsd(n) {
+    return '$ ' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function setToday() {
+    $('fechaCierre').value = new Date().toISOString().split('T')[0];
+  }
+
+  // --- LOGIN Y ROLES ---
+  function populateLoginSelects() {
+    $('loginVendSelect').innerHTML = usersData.vendors.length
+      ? usersData.vendors.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`).join('')
+      : '<option value="">Sin vendedores configurados</option>';
+
+    $('loginSupSelect').innerHTML = usersData.supervisors
+      .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+  }
+
+  $('roleBtnVend').addEventListener('click', () => {
+    $('roleBtnVend').classList.add('active');
+    $('roleBtnSup').classList.remove('active');
+    $('loginVendForm').classList.remove('hidden');
+    $('loginSupForm').classList.add('hidden');
+    $('loginError').classList.add('hidden');
+  });
+
+  $('roleBtnSup').addEventListener('click', () => {
+    $('roleBtnSup').classList.add('active');
+    $('roleBtnVend').classList.remove('active');
+    $('loginSupForm').classList.remove('hidden');
+    $('loginVendForm').classList.add('hidden');
+    $('loginError').classList.add('hidden');
+  });
+
+  $('loginVendForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = $('loginVendSelect').value;
+    const pin = $('loginVendPin').value.trim();
+    const user = usersData.vendors.find((v) => v.id === id);
+    if (!user || user.pin !== pin) {
+      $('loginError').textContent = 'PIN de vendedor incorrecto.';
+      $('loginError').classList.remove('hidden');
+      return;
+    }
+    iniciarSesion({ role: 'vendor', id: user.id, name: user.name });
+  });
+
+  $('loginSupForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = $('loginSupSelect').value;
+    const pin = $('loginSupPin').value.trim();
+    const user = usersData.supervisors.find((s) => s.id === id);
+    if (!user || user.pin !== pin) {
+      $('loginError').textContent = 'PIN de supervisor incorrecto.';
+      $('loginError').classList.remove('hidden');
+      return;
+    }
+    iniciarSesion({ role: 'supervisor', id: user.id, name: user.name });
+  });
+
+  function iniciarSesion(session) {
+    currentUser = session;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    $('loginError').classList.add('hidden');
+    $('loginVendPin').value = '';
+    $('loginSupPin').value = '';
+    aplicarPermisosVista();
+  }
+
+  $('btnLogout').addEventListener('click', () => {
+    currentUser = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    aplicarPermisosVista();
+  });
+
+  function aplicarPermisosVista() {
+    if (!currentUser) {
+      $('loginView').classList.remove('hidden');
+      $('appView').classList.add('hidden');
+      $('activeUserPill').classList.add('hidden');
+      $('btnLogout').classList.add('hidden');
+      populateLoginSelects();
+      return;
+    }
+
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('activeUserPill').classList.remove('hidden');
+    $('btnLogout').classList.remove('hidden');
+
+    const isSup = currentUser.role === 'supervisor';
+    $('activeUserPill').textContent = isSup
+      ? `Supervisor: ${currentUser.name}`
+      : `Vendedor: ${currentUser.name}`;
+
+    $('supervisorTabs').classList.toggle('hidden', !isSup);
+    $('auditoriaCard').classList.toggle('hidden', !isSup);
+    $('vendorSubmitBox').classList.toggle('hidden', isSup);
+
+    if (!isSup) {
+      switchTab('formTab');
+      $('vendedorNombre').value = currentUser.name;
+      $('vendedorNombre').readOnly = true;
+    } else {
+      $('vendedorNombre').readOnly = false;
+      renderHistorial();
+      renderUsuariosAdmin();
+    }
+  }
+
+  // --- CÁLCULOS EN TIEMPO REAL ---
+  function calcularTodo() {
+    const bsEfectivo = num('bsEfectivo');
+    const pmCant = parseInt($('pmCantidad').value, 10) || 0;
+    const pmMonto = num('pmMonto');
+
+    const tasaPesos = num('tasaPesos');
+    const montoPesos = num('montoPesos');
+    const eqPesos = tasaPesos > 0 ? (montoPesos / tasaPesos) : 0;
+
+    const montoBancolombia = num('montoBancolombia');
+    const eqBancolombia = tasaPesos > 0 ? (montoBancolombia / tasaPesos) : 0;
+
+    const tasaDolares = num('tasaDolares');
+    const montoDolares = num('montoDolares');
+    const eqDolares = montoDolares * tasaDolares;
+
+    const montoZelle = num('montoZelle');
+    const eqZelle = montoZelle * tasaDolares;
+
+    const montoBinance = num('montoBinance');
+    const eqBinance = montoBinance * tasaDolares;
+
+    const gastosBs = num('gastosBs');
+    const gastosPesos = num('gastosPesos');
+    const gastosDolares = num('gastosDolares');
+    const eqGastosPesos = tasaPesos > 0 ? (gastosPesos / tasaPesos) : 0;
+    const eqGastosDolares = gastosDolares * tasaDolares;
+    const totalGastosBs = gastosBs + eqGastosPesos + eqGastosDolares;
+
+    $('eqBsEfectivo').textContent = fmtBs(bsEfectivo);
+    $('eqPagoMovil').textContent = `${pmCant} oper. · ${fmtBs(pmMonto)}`;
+    $('eqPesos').textContent = fmtBs(eqPesos);
+    $('eqBancolombia').textContent = fmtBs(eqBancolombia);
+    $('eqDolares').textContent = fmtBs(eqDolares);
+    $('eqZelle').textContent = fmtBs(eqZelle);
+    $('eqBinance').textContent = fmtBs(eqBinance);
+
+    $('eqGastosTotal').textContent = `Total Gastos: ${fmtBs(totalGastosBs)}`;
+    $('hintGastosPesos').textContent = tasaPesos > 0
+      ? `÷ ${tasaPesos} = ${fmtBs(eqGastosPesos)}`
+      : 'Ingresa tasa en pesos arriba';
+    $('hintGastosDolares').textContent = tasaDolares > 0
+      ? `× ${tasaDolares} = ${fmtBs(eqGastosDolares)}`
+      : 'Ingresa tasa en dólares arriba';
+
+    const totalEfectivoRecibido = bsEfectivo + pmMonto + eqPesos + eqBancolombia + eqDolares + eqZelle + eqBinance + totalGastosBs;
+    $('totalEfectivoRecibido').textContent = fmtBs(totalEfectivoRecibido);
+
+    const b1 = num('puntoBanco1');
+    const b2 = num('puntoBanco2');
+    const b3 = num('puntoBanco3');
+    const totalCierrePunto = b1 + b2 + b3;
+    $('totalCierrePunto').textContent = fmtBs(totalCierrePunto);
+
+    const totalGeneralBs = totalEfectivoRecibido + totalCierrePunto;
+    $('totalGeneralBs').textContent = fmtBs(totalGeneralBs);
+
+    const totalGeneralUsd = tasaDolares > 0 ? (totalGeneralBs / tasaDolares) : 0;
+    $('totalGeneralUsd').textContent = fmtUsd(totalGeneralUsd);
+    $('tasaRefLabel').textContent = tasaDolares > 0
+      ? `Calculado a tasa ${tasaDolares.toFixed(2)} Bs/$`
+      : 'Ingresa la tasa del día en dólares';
+
+    const sistemaRaw = $('montoSistema').value.trim();
+    const diffBox = $('diffBox');
+    diffBox.classList.remove('ok', 'faltante', 'sobrante');
+
+    let diferencia = 0;
+    if (sistemaRaw === '') {
+      $('diffLabel').textContent = 'Pendiente monto del sistema';
+      $('diffValor').textContent = '0,00 Bs';
+    } else {
+      const montoSistema = parseFloat(sistemaRaw) || 0;
+      diferencia = totalGeneralBs - montoSistema;
+      if (Math.abs(diferencia) < 0.01) {
+        diffBox.classList.add('ok');
+        $('diffLabel').textContent = 'CUADRE EXACTO';
+        $('diffValor').textContent = '0,00 Bs';
+      } else if (diferencia < 0) {
+        diffBox.classList.add('faltante');
+        $('diffLabel').textContent = 'FALTANTE EN CAJA';
+        $('diffValor').textContent = fmtBs(diferencia);
+      } else {
+        diffBox.classList.add('sobrante');
+        $('diffLabel').textContent = 'SOBRANTE EN CAJA';
+        $('diffValor').textContent = '+' + fmtBs(diferencia);
+      }
+    }
+
+    return {
+      bsEfectivo,
+      pmCant, pmMonto,
+      tasaPesos, montoPesos, eqPesos,
+      tasaBancolombia: tasaPesos, montoBancolombia, eqBancolombia,
+      tasaDolares, montoDolares, eqDolares,
+      tasaZelle: tasaDolares, montoZelle, eqZelle,
+      tasaBinance: tasaDolares, montoBinance, eqBinance,
+      gastosBs, gastosPesos, eqGastosPesos, gastosDolares, eqGastosDolares, totalGastosBs,
+      gastosDetalle: $('gastosDetalle').value.trim(),
+      totalEfectivoRecibido,
+      b1, b2, b3, totalCierrePunto,
+      totalGeneralBs, totalGeneralUsd,
+      montoSistema: sistemaRaw === '' ? null : (parseFloat(sistemaRaw) || 0),
+      diferencia,
+      estadoVerificacion: $('estadoVerificacion').value
+    };
+  }
+
+  document.querySelectorAll('#cierreForm input, #cierreForm select').forEach((el) => {
+    el.addEventListener('input', calcularTodo);
+    el.addEventListener('change', calcularTodo);
+  });
+
+  // --- GUARDAR CIERRE ---
+  $('cierreForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser) return;
+
+    const calc = calcularTodo();
+    const isSup = currentUser.role === 'supervisor';
+    const editId = isSup ? $('editId').value : '';
+
+    if (!isSup) {
+      calc.montoSistema = null;
+      calc.diferencia = 0;
+      calc.estadoVerificacion = 'No verificado';
+    }
+
+    const record = {
+      id: editId || ('cierre_' + Date.now()),
+      nombre: isSup ? $('vendedorNombre').value.trim() : currentUser.name,
+      fecha: $('fechaCierre').value,
+      updatedAt: new Date().toISOString(),
+      auditadoPor: isSup ? currentUser.name : null,
+      ...calc
+    };
+
+    if (editId) {
+      const idx = cierres.findIndex((c) => c.id === editId);
+      if (idx !== -1) cierres[idx] = record;
+    } else {
+      cierres.unshift(record);
+    }
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
+    if (isSup) renderHistorial();
+    resetForm();
+
+    if (cloudCfg.token && cloudCfg.gistId) {
+      await pushToGist();
+    }
+    showToast(isSup ? 'Cierre guardado y actualizado correctamente.' : '¡Cierre enviado! Queda pendiente de revisión por el supervisor.');
+  });
+
+  function resetForm() {
+    $('cierreForm').reset();
+    $('editId').value = '';
+    $('formModeTag').textContent = 'Nuevo Registro';
+    $('btnGuardarCierreSup').textContent = 'Guardar / Auditar Cierre';
+    setToday();
+    if (currentUser && currentUser.role === 'vendor') {
+      $('vendedorNombre').value = currentUser.name;
+    }
+    calcularTodo();
+  }
+
+  $('btnLimpiarFormVend').addEventListener('click', resetForm);
+  $('btnLimpiarFormSup').addEventListener('click', resetForm);
+
+  // --- HISTORIAL Y AUDITORÍA ---
+  function renderHistorial() {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    $('countCierres').textContent = cierres.length;
+    const fFecha = $('filtroFecha').value;
+    const fVend = $('filtroVendedor').value.toLowerCase().trim();
+    const fEst = $('filtroEstado').value;
+
+    const filtrados = cierres.filter((c) => {
+      if (fFecha && c.fecha !== fFecha) return false;
+      if (fVend && !String(c.nombre || '').toLowerCase().includes(fVend)) return false;
+      if (fEst && c.estadoVerificacion !== fEst) return false;
+      return true;
+    });
+
+    const cont = $('listaCierres');
+    if (filtrados.length === 0) {
+      cont.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No hay cierres registrados con esos filtros.</div>`;
+      return;
+    }
+
+    cont.innerHTML = filtrados.map((c) => {
+      const isVerif = c.estadoVerificacion === 'Verificado';
+      let diffHtml = '<span style="color:var(--muted)">Sin auditar</span>';
+      if (c.montoSistema !== null && c.montoSistema !== undefined) {
+        if (Math.abs(c.diferencia) < 0.01) diffHtml = '<span style="color:var(--primary);font-weight:700">Cuadrado (0,00 Bs)</span>';
+        else if (c.diferencia < 0) diffHtml = `<span style="color:var(--danger);font-weight:700">Faltante: ${fmtBs(c.diferencia)}</span>`;
+        else diffHtml = `<span style="color:var(--info);font-weight:700">Sobrante: +${fmtBs(c.diferencia)}</span>`;
+      }
+
+      const safeId = escapeHtml(c.id);
+      return `
+        <div class="history-item">
+          <div>
+            <div style="font-weight:700;font-size:15px;">${escapeHtml(c.nombre)} <span style="font-weight:400;color:var(--muted);font-size:13px;">· ${escapeHtml(c.fecha)}</span></div>
+            <div style="font-size:13px;margin-top:4px;">
+              Efectivo: <strong>${fmtBs(c.totalEfectivoRecibido)}</strong> (Gastos: ${fmtBs(c.totalGastosBs || 0)}) · Punto: <strong>${fmtBs(c.totalCierrePunto)}</strong>
+            </div>
+            <div style="font-size:13.5px;margin-top:2px;color:var(--primary);">
+              Total: <strong>${fmtBs(c.totalGeneralBs)}</strong> (${fmtUsd(c.totalGeneralUsd)}) · ${diffHtml}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="status-pill ${isVerif ? 'status-verificado' : 'status-noverificado'}">${escapeHtml(c.estadoVerificacion)}</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="cargarParaEditar('${safeId}')">Revisar / Auditar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarCierre('${safeId}')">Borrar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.cargarParaEditar = function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    const c = cierres.find((item) => item.id === id);
+    if (!c) return;
+
+    $('editId').value = c.id;
+    $('vendedorNombre').value = c.nombre;
+    $('fechaCierre').value = c.fecha;
+    $('bsEfectivo').value = c.bsEfectivo || '';
+    $('pmCantidad').value = c.pmCant || '';
+    $('pmMonto').value = c.pmMonto || '';
+    $('tasaPesos').value = c.tasaPesos || c.tasaBancolombia || '';
+    $('montoPesos').value = c.montoPesos || '';
+    $('montoBancolombia').value = c.montoBancolombia || '';
+    $('tasaDolares').value = c.tasaDolares || c.tasaZelle || c.tasaBinance || '';
+    $('montoDolares').value = c.montoDolares || '';
+    $('montoZelle').value = c.montoZelle || '';
+    $('montoBinance').value = c.montoBinance || '';
+    $('gastosBs').value = c.gastosBs || '';
+    $('gastosPesos').value = c.gastosPesos || '';
+    $('gastosDolares').value = c.gastosDolares || '';
+    $('gastosDetalle').value = c.gastosDetalle || '';
+    $('puntoBanco1').value = c.b1 || '';
+    $('puntoBanco2').value = c.b2 || '';
+    $('puntoBanco3').value = c.b3 || '';
+    $('montoSistema').value = (c.montoSistema !== null && c.montoSistema !== undefined) ? c.montoSistema : '';
+    $('estadoVerificacion').value = c.estadoVerificacion || 'No verificado';
+
+    $('formModeTag').textContent = 'Auditando Cierre';
+    $('btnGuardarCierreSup').textContent = 'Guardar Auditoría';
+
+    calcularTodo();
+    switchTab('formTab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.eliminarCierre = function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    askConfirm('¿Seguro que deseas eliminar este registro de cierre?', async () => {
+      cierres = cierres.filter((c) => c.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
+      renderHistorial();
+      if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
+      showToast('Registro eliminado.');
+    });
+  };
+
+  ['filtroFecha', 'filtroVendedor', 'filtroEstado'].forEach((id) => {
+    $(id).addEventListener('input', renderHistorial);
+    $(id).addEventListener('change', renderHistorial);
+  });
+
+  // --- GESTIÓN DE USUARIOS ---
+  function renderUsuariosAdmin() {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+
+    $('listaSupervisores').innerHTML = usersData.supervisors.map((s, idx) => {
+      const safeId = escapeHtml(s.id);
+      return `
+        <div class="user-row">
+          <div class="grid-2" style="flex:1; min-width: 240px;">
+            <div class="field">
+              <label>Nombre Supervisor #${idx + 1}</label>
+              <input type="text" id="supName_${safeId}" value="${escapeHtml(s.name)}" />
+            </div>
+            <div class="field">
+              <label>PIN Supervisor #${idx + 1}</label>
+              <input type="text" inputmode="numeric" maxlength="6" id="supPin_${safeId}" value="${escapeHtml(s.pin)}" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="guardarSupervisor('${safeId}')">Guardar</button>
+        </div>
+      `;
+    }).join('');
+
+    $('listaVendedores').innerHTML = usersData.vendors.length
+      ? usersData.vendors.map((v) => {
+          const safeId = escapeHtml(v.id);
+          return `
+            <div class="user-row">
+              <div>
+                <strong>${escapeHtml(v.name)}</strong>
+                <span style="font-size:12.5px; color:var(--muted); margin-left:8px;">PIN: ${escapeHtml(v.pin)}</span>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="eliminarVendedor('${safeId}')">Eliminar</button>
+            </div>
+          `;
+        }).join('')
+      : '<p style="font-size:13px; color:var(--muted);">No hay vendedores registrados.</p>';
+  }
+
+  window.guardarSupervisor = async function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    const name = $(`supName_${id}`).value.trim();
+    const pin = $(`supPin_${id}`).value.trim();
+    if (!name || !pin) return showToast('Nombre y PIN son obligatorios.', true);
+    const sup = usersData.supervisors.find((s) => s.id === id);
+    if (sup) {
+      sup.name = name;
+      sup.pin = pin;
+      usersData.updatedAt = new Date().toISOString();
+      localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
+      populateLoginSelects();
+      if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
+      showToast('Supervisor actualizado.');
+    }
+  };
+
+  $('addVendedorForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    const name = $('newVendName').value.trim();
+    const pin = $('newVendPin').value.trim();
+    if (!name || !pin) return;
+
+    usersData.vendors.push({ id: 'vend_' + Date.now(), name, pin });
+    usersData.updatedAt = new Date().toISOString();
+    localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
+    $('newVendName').value = '';
+    $('newVendPin').value = '';
+    renderUsuariosAdmin();
+    populateLoginSelects();
+    if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
+    showToast('Vendedor agregado.');
+  });
+
+  window.eliminarVendedor = function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    askConfirm('¿Eliminar este usuario de vendedor?', async () => {
+      usersData.vendors = usersData.vendors.filter((v) => v.id !== id);
+      usersData.updatedAt = new Date().toISOString();
+      localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
+      renderUsuariosAdmin();
+      populateLoginSelects();
+      if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
+      showToast('Vendedor eliminado.');
+    });
+  };
+
+  // --- EXPORTAR CSV ---
+  $('btnExportCsv').addEventListener('click', () => {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    if (cierres.length === 0) return showToast('No hay datos para exportar.', true);
+    const headers = [
+      'Fecha','Vendedor','Bs Efectivo','Cant Pago Movil','Monto Pago Movil',
+      'Tasa Pesos','Pesos COP','Equiv Pesos Bs','Bancolombia COP','Equiv Bancolombia Bs',
+      'Tasa USD','Dolares USD','Equiv USD Bs','Zelle USD','Equiv Zelle Bs','Binance USDT','Equiv Binance Bs',
+      'Gastos Bs','Gastos Pesos COP','Gastos Dolares USD','Total Gastos Bs','Detalle Gasto',
+      'Total Efectivo Recibido Bs',
+      'Punto Banco 1','Punto Banco 2','Punto Banco 3','Total Punto Bs',
+      'Total General Bs','Total General USD','Monto Sistema Bs','Diferencia Bs','Estado','Auditado Por'
     ];
+    const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const rows = cierres.map((c) => [
+      c.fecha, csvCell(c.nombre), c.bsEfectivo, c.pmCant, c.pmMonto,
+      c.tasaPesos, c.montoPesos, (c.eqPesos || 0).toFixed(2), c.montoBancolombia, (c.eqBancolombia || 0).toFixed(2),
+      c.tasaDolares, c.montoDolares, (c.eqDolares || 0).toFixed(2), c.montoZelle, (c.eqZelle || 0).toFixed(2), c.montoBinance, (c.eqBinance || 0).toFixed(2),
+      c.gastosBs || 0, c.gastosPesos || 0, c.gastosDolares || 0, (c.totalGastosBs || 0).toFixed(2), csvCell(c.gastosDetalle || ''),
+      (c.totalEfectivoRecibido || 0).toFixed(2),
+      c.b1, c.b2, c.b3, (c.totalCierrePunto || 0).toFixed(2),
+      (c.totalGeneralBs || 0).toFixed(2), (c.totalGeneralUsd || 0).toFixed(2), c.montoSistema ?? '', (c.diferencia || 0).toFixed(2), c.estadoVerificacion, csvCell(c.auditadoPor || '')
+    ].join(','));
 
-    let appState = loadLocalState();
-    let cloudCfg = loadCloudCfg();
-    let usersState = [];
-    let currentUser = loadSession();
+    const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cierres_caja_unitas_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+  });
 
-    (function initLogo() {
-      const img = document.getElementById('logo-img');
-      const badge = document.getElementById('logo-badge');
-      let triedPng = false;
-      img.addEventListener('error', () => {
-        if (!triedPng) {
-          triedPng = true;
-          img.src = 'logo.png';
-        } else {
-          badge.classList.add('hidden');
-        }
+  // --- TABS ---
+  function switchTab(tabId) {
+    if ((!currentUser || currentUser.role !== 'supervisor') && tabId !== 'formTab') return;
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+    $('formTab').classList.toggle('hidden', tabId !== 'formTab');
+    $('historyTab').classList.toggle('hidden', tabId !== 'historyTab');
+    $('usersTab').classList.toggle('hidden', tabId !== 'usersTab');
+  }
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // --- SINCRONIZACIÓN GITHUB GIST ---
+  function updateCloudUI(ok, msg) {
+    $('cloudDot').className = 'dot ' + (ok === true ? 'ok' : ok === false ? 'err' : '');
+    $('cloudStatusText').textContent = msg;
+  }
+
+  function gistHeaders(token) {
+    return {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json'
+    };
+  }
+
+  async function pullFromGist() {
+    if (!cloudCfg.token || !cloudCfg.gistId) return;
+    try {
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}?t=${Date.now()}`, {
+        headers: gistHeaders(cloudCfg.token)
       });
-    })();
+      if (!res.ok) throw new Error('Error leyendo Gist');
+      const data = await res.json();
+      const file = data.files && data.files[GIST_FILENAME];
+      if (file && file.content) {
+        const parsed = JSON.parse(file.content);
+        const remoteCierres = Array.isArray(parsed) ? parsed : (parsed.cierres || []);
+        const remoteUsers = !Array.isArray(parsed) ? parsed.users : null;
 
-    async function hashPassword(pass) {
-      const data = new TextEncoder().encode(pass);
-      const buf = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function initUsers() {
-      try {
-        const raw = localStorage.getItem(USERS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
-            usersState = parsed;
-            return;
-          }
-        }
-      } catch (_) {}
-
-      const adminHash = await hashPassword('admin123');
-      const vendHash = await hashPassword('caja123');
-      usersState = [
-        { username: 'admin', name: 'Supervisor Principal', passwordHash: adminHash, role: 'supervisor', active: true },
-        { username: 'vendedor1', name: 'Vendedor Turno', passwordHash: vendHash, role: 'vendedor', active: true }
-      ];
-      localStorage.setItem(USERS_KEY, JSON.stringify(usersState));
-    }
-
-    function saveUsers() {
-      localStorage.setItem(USERS_KEY, JSON.stringify(usersState));
-    }
-
-    function loadSession() {
-      try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return null;
-    }
-
-    function setSession(user) {
-      currentUser = user ? { username: user.username, name: user.name, role: user.role } : null;
-      if (currentUser) {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      } else {
-        sessionStorage.removeItem(SESSION_KEY);
-      }
-      updateRoleUI();
-    }
-
-    function isSupervisor() {
-      return Boolean(currentUser && currentUser.role === 'supervisor');
-    }
-
-    function openLoginModal() {
-      document.getElementById('login-error').textContent = '';
-      document.getElementById('login-modal').classList.add('open');
-      document.getElementById('login-user').focus();
-    }
-
-    function closeLoginModal() {
-      document.getElementById('login-modal').classList.remove('open');
-    }
-
-    function renderUsersTable() {
-      const tbody = document.getElementById('tbody-users');
-      tbody.innerHTML = '';
-      for (const u of usersState) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${u.username}</td>
-          <td>${u.name}</td>
-          <td>${u.role === 'supervisor' ? 'Supervisor' : 'Vendedor'}</td>
-          <td>${u.active ? '<span class="tag-ok">Activo</span>' : '<span class="tag-pend">Inactivo</span>'}</td>
-          <td>
-            <button type="button" class="small" data-toggle-user="${u.username}">${u.active ? 'Desactivar' : 'Activar'}</button>
-            ${u.username !== 'admin' ? `<button type="button" class="small danger" data-del-user="${u.username}">Eliminar</button>` : ''}
-          </td>
-        `;
-        tr.querySelector('[data-toggle-user]').addEventListener('click', () => {
-          u.active = !u.active;
-          saveUsers();
-          renderUsersTable();
-        });
-        const delBtn = tr.querySelector('[data-del-user]');
-        if (delBtn) {
-          delBtn.addEventListener('click', () => {
-            usersState = usersState.filter((x) => x.username !== u.username);
-            saveUsers();
-            renderUsersTable();
+        if (Array.isArray(remoteCierres)) {
+          const map = new Map();
+          [...cierres, ...remoteCierres].forEach((item) => {
+            if (!item || !item.id) return;
+            const prev = map.get(item.id);
+            if (!prev || (item.updatedAt || '') >= (prev.updatedAt || '')) {
+              map.set(item.id, item);
+            }
           });
+          cierres = Array.from(map.values()).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
         }
-        tbody.appendChild(tr);
-      }
-    }
 
-    function updateRoleUI() {
-      const pill = document.getElementById('role-pill');
-      const logoutBtn = document.getElementById('btn-logout');
-      const vendInput = document.getElementById('vendedor');
-
-      if (!currentUser) {
-        pill.textContent = 'Sin sesión';
-        logoutBtn.style.display = 'none';
-        document.getElementById('cfg-panel').classList.remove('open');
-      } else {
-        pill.textContent = `${currentUser.role === 'supervisor' ? 'Supervisor' : 'Vendedor'}: ${currentUser.name}`;
-        logoutBtn.style.display = 'inline-block';
-        if (currentUser.role === 'vendedor' && !vendInput.value.trim()) {
-          vendInput.value = currentUser.name;
-        }
-        if (!isSupervisor()) {
-          document.getElementById('cfg-panel').classList.remove('open');
-        } else {
-          renderUsersTable();
-        }
-      }
-      renderTable();
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.cierres)) {
-            return { updatedAt: parsed.updatedAt || Date.now(), cierres: parsed.cierres };
+        if (remoteUsers && Array.isArray(remoteUsers.supervisors) && remoteUsers.supervisors.length === 3) {
+          if (!usersData.updatedAt || (remoteUsers.updatedAt || '') >= usersData.updatedAt) {
+            usersData = remoteUsers;
+            localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
           }
         }
-      } catch (_) {}
-      return { updatedAt: Date.now(), cierres: [] };
-    }
 
-    function saveLocalState() {
-      appState.updatedAt = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    }
-
-    function loadCloudCfg() {
-      try {
-        const raw = localStorage.getItem(CFG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return { gistId: (parsed.gistId || '').trim(), token: (parsed.token || '').trim() };
-        }
-      } catch (_) {}
-      return { gistId: '', token: '' };
-    }
-
-    function saveCloudCfg(gistId, token) {
-      cloudCfg = { gistId: (gistId || '').trim(), token: (token || '').trim() };
-      localStorage.setItem(CFG_KEY, JSON.stringify(cloudCfg));
-    }
-
-    function num(id) {
-      const v = parseFloat((document.getElementById(id)?.value || '').replace(',', '.'));
-      return Number.isFinite(v) ? v : 0;
-    }
-
-    function fmtMoney(n) {
-      return (Number.isFinite(n) ? n : 0).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }) + ' $';
-    }
-
-    function fmtBs(n) {
-      return (Number.isFinite(n) ? n : 0).toLocaleString('es-VE', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }) + ' Bs.';
-    }
-
-    function setStatus(msg, isError = false) {
-      const el = document.getElementById('status-line');
-      el.textContent = msg || '';
-      el.style.color = isError ? 'var(--danger)' : 'var(--brand-dark)';
-    }
-
-    function updateNetBadge() {
-      document.getElementById('net-pill').textContent = navigator.onLine
-        ? 'Modo: Conectado (Offline Ready)'
-        : 'Modo: Sin conexión';
-    }
-
-    function setCloudBadge(ok, text) {
-      document.getElementById('cloud-dot').classList.toggle('ok', Boolean(ok));
-      document.getElementById('cloud-label').textContent = `Nube: ${text}`;
-    }
-
-    function calcSummary() {
-      const sistema = num('sistema');
-      const usd = num('efectivo-usd');
-      const bs = num('efectivo-bs');
-      const punto = num('punto');
-      const pmovil = num('pmovil');
-      const contado = usd + punto + pmovil;
-      const diff = contado - sistema;
-
-      document.getElementById('kpi-contado').textContent = fmtMoney(contado);
-      document.getElementById('kpi-sistema').textContent = fmtMoney(sistema);
-
-      const diffEl = document.getElementById('kpi-diff');
-      const badgeEl = document.getElementById('kpi-badge');
-      diffEl.textContent = (diff > 0 ? '+' : '') + fmtMoney(diff);
-
-      if (Math.abs(diff) < 0.005) {
-        diffEl.style.color = 'var(--brand)';
-        badgeEl.textContent = 'CUADRADO';
-        badgeEl.style.background = '#dcfce7';
-        badgeEl.style.color = '#14532d';
-      } else if (diff < 0) {
-        diffEl.style.color = 'var(--danger)';
-        badgeEl.textContent = 'FALTANTE';
-        badgeEl.style.background = '#fee2e2';
-        badgeEl.style.color = '#991b1b';
-      } else {
-        diffEl.style.color = 'var(--warn)';
-        badgeEl.textContent = 'SOBRANTE';
-        badgeEl.style.background = '#fef3c7';
-        badgeEl.style.color = '#92400e';
-      }
-
-      return { sistema, usd, bs, punto, pmovil, contado, diff };
-    }
-
-    function mergeCierres(a, b) {
-      const map = new Map();
-      for (const item of [...(a || []), ...(b || [])]) {
-        if (!item || !item.id) continue;
-        const prev = map.get(item.id);
-        if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) {
-          map.set(item.id, item);
+        populateLoginSelects();
+        if (currentUser && currentUser.role === 'supervisor') {
+          renderHistorial();
+          renderUsuariosAdmin();
         }
       }
-      return Array.from(map.values()).sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+      updateCloudUI(true, 'Nube: Sincronizado');
+    } catch (err) {
+      updateCloudUI(false, 'Nube: Error');
     }
+  }
 
-    function buildResumenText(c) {
-      const diff = Number(c.diferencia || 0);
-      return [
-        '*FARMACIA UNITAS NORTE C.A. — CIERRE DE CAJA*',
-        `Fecha: ${c.fecha} | ${c.turno}`,
-        `Vendedor: ${c.vendedor}`,
-        `Efectivo Divisas: ${fmtMoney(Number(c.efectivoUsd || 0))}`,
-        `Efectivo Bs.: ${fmtBs(Number(c.efectivoBs || 0))}`,
-        `Punto / Tarjeta: ${fmtMoney(Number(c.punto || 0))}`,
-        `Pago Móvil / Transf.: ${fmtMoney(Number(c.pmovil || 0))}`,
-        `Total Contado: *${fmtMoney(Number(c.totalContado || 0))}*`,
-        `Total Sistema: *${fmtMoney(Number(c.totalSistema || 0))}*`,
-        `Diferencia: *${(diff > 0 ? '+' : '') + fmtMoney(diff)}*`,
-        c.nota ? `Obs.: ${c.nota}` : null
-      ].filter(Boolean).join('\n');
-    }
-
-    function renderTable() {
-      const q = (document.getElementById('filtro-texto').value || '').trim().toLowerCase();
-      const tbody = document.getElementById('tbody-cierres');
-      const list = (appState.cierres || []).filter((c) => {
-        if (!q) return true;
-        return [c.fecha, c.turno, c.vendedor, c.nota].some((x) =>
-          String(x || '').toLowerCase().includes(q)
-        );
+  async function pushToGist() {
+    if (!cloudCfg.token || !cloudCfg.gistId) return;
+    try {
+      const payload = { cierres, users: usersData };
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
+        method: 'PATCH',
+        headers: {
+          ...gistHeaders(cloudCfg.token),
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(payload, null, 2) }
+          }
+        })
       });
+      if (!res.ok) throw new Error('Error subiendo a Gist');
+      updateCloudUI(true, 'Nube: Sincronizado');
+    } catch (err) {
+      updateCloudUI(false, 'Nube: Error');
+    }
+  }
 
-      tbody.innerHTML = '';
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">Aún no hay cierres registrados.</td></tr>';
-        return;
-      }
+  $('btnOpenCloud').addEventListener('click', () => {
+    $('ghToken').value = cloudCfg.token || '';
+    $('ghGistId').value = cloudCfg.gistId || '';
+    $('cloudFeedback').classList.add('hidden');
+    $('cloudModal').classList.add('open');
+  });
+  $('btnCloseCloud').addEventListener('click', () => $('cloudModal').classList.remove('open'));
+  $('btnCancelCloud').addEventListener('click', () => $('cloudModal').classList.remove('open'));
 
-      for (const c of list) {
-        const diff = Number(c.diferencia || 0);
-        const diffColor = Math.abs(diff) < 0.005 ? 'var(--brand)' : diff < 0 ? 'var(--danger)' : 'var(--warn)';
-        const statusHtml = c.synced
-          ? '<span class="tag-ok">Sincronizado</span>'
-          : '<span class="tag-pend">Pendiente</span>';
-        const deleteBtn = isSupervisor()
-          ? `<button type="button" class="small danger" data-del="${c.id}">Borrar</button>`
-          : '';
+  $('btnDisconnectCloud').addEventListener('click', () => {
+    cloudCfg = { token: '', gistId: '' };
+    localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCfg));
+    $('ghToken').value = '';
+    $('ghGistId').value = '';
+    updateCloudUI(null, 'Nube: Conectar');
+    $('cloudFeedback').textContent = 'Nube desconectada en este dispositivo.';
+    $('cloudFeedback').className = 'alert-msg';
+  });
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${c.fecha || ''}</td>
-          <td>${c.turno || ''}</td>
-          <td>${c.vendedor || ''}</td>
-          <td>${fmtMoney(Number(c.totalSistema || 0))}</td>
-          <td>${fmtMoney(Number(c.efectivoUsd || 0))}</td>
-          <td>${fmtBs(Number(c.efectivoBs || 0))}</td>
-          <td style="font-weight:800;color:${diffColor};">${(diff > 0 ? '+' : '') + fmtMoney(diff)}</td>
-          <td>${statusHtml}</td>
-          <td>
-            <button type="button" class="small" data-ver="${c.id}">Ver</button>
-            ${deleteBtn}
-          </td>
-        `;
-        tr.querySelector('[data-ver]').addEventListener('click', () => alert(buildResumenText(c)));
-        const delEl = tr.querySelector('[data-del]');
-        if (delEl) delEl.addEventListener('click', () => deleteCierre(c.id));
-        tbody.appendChild(tr);
-      }
+  $('btnSyncCloud').addEventListener('click', async () => {
+    const token = $('ghToken').value.trim();
+    let gistId = $('ghGistId').value.trim();
+    const fb = $('cloudFeedback');
+
+    if (!token) {
+      fb.textContent = 'Ingresa tu GitHub Personal Access Token con permiso gist.';
+      fb.className = 'alert-msg err';
+      return;
     }
 
-    async function syncWithGist() {
-      if (!cloudCfg.gistId || !cloudCfg.token) {
-        setCloudBadge(false, 'Sin configurar');
-        return false;
-      }
-      if (!navigator.onLine) {
-        setCloudBadge(false, 'Sin conexión');
-        setStatus('Sin internet: guardado localmente, subirá al reconectar.', true);
-        return false;
-      }
+    fb.textContent = 'Conectando con GitHub...';
+    fb.className = 'alert-msg';
 
-      setCloudBadge(false, 'Sincronizando...');
-      const url = `https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`;
-      const headers = {
-        Authorization: `Bearer ${cloudCfg.token}`,
-        Accept: 'application/vnd.github+json'
-      };
-
-      try {
-        const getRes = await fetch(`${url}?t=${Date.now()}`, { headers });
-        if (!getRes.ok) {
-          const errJson = await getRes.json().catch(() => ({}));
-          setCloudBadge(false, `HTTP ${getRes.status}`);
-          setStatus(`Error Gist (${getRes.status}): ${errJson.message || 'Revisa token/ID'}`, true);
-          return false;
-        }
-
-        const gist = await getRes.json();
-        const fileObj = (gist.files && gist.files[GIST_FILENAME]) || Object.values(gist.files || {})[0];
-        let remoteCierres = [];
-        if (fileObj && fileObj.content) {
-          try {
-            const parsed = JSON.parse(fileObj.content);
-            remoteCierres = Array.isArray(parsed.cierres) ? parsed.cierres : [];
-          } catch (_) {}
-        }
-
-        appState.cierres = mergeCierres(appState.cierres, remoteCierres);
-        const payloadToUpload = {
-          updatedAt: Date.now(),
-          cierres: appState.cierres.map((c) => Object.assign({}, c, { synced: true }))
-        };
-
-        const patchRes = await fetch(url, {
-          method: 'PATCH',
-          headers: { ...headers, 'Content-Type': 'application/json' },
+    try {
+      if (!gistId) {
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: {
+            ...gistHeaders(token),
+            'Content-Type': 'application/json'
+          },
           body: JSON.stringify({
-            files: { [GIST_FILENAME]: { content: JSON.stringify(payloadToUpload) } }
+            description: 'Farmacia Unitas Norte - Cierres Diarios de Caja y Usuarios',
+            public: false,
+            files: {
+              [GIST_FILENAME]: { content: JSON.stringify({ cierres, users: usersData }, null, 2) }
+            }
           })
         });
-
-        if (!patchRes.ok) {
-          setCloudBadge(false, `HTTP ${patchRes.status}`);
-          setStatus('No se pudo actualizar el Gist.', true);
-          return false;
-        }
-
-        appState.cierres = payloadToUpload.cierres;
-        saveLocalState();
-        renderTable();
-        setCloudBadge(true, 'Sincronizado');
-        setStatus('Guardado localmente y sincronizado en la nube.', false);
-        return true;
-      } catch (err) {
-        setCloudBadge(false, 'Sin conexión');
-        setStatus('Guardado local; error de red al subir.', true);
-        return false;
+        if (!res.ok) throw new Error('Token inválido o sin permiso gist.');
+        const created = await res.json();
+        gistId = created.id;
+        $('ghGistId').value = gistId;
       }
+
+      cloudCfg = { token, gistId };
+      localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCfg));
+      await pullFromGist();
+      await pushToGist();
+
+      fb.innerHTML = `¡Conectado! Copia este <strong>ID del Gist de Caja</strong> para los demás teléfonos:<br><code style="user-select:all;font-size:13px;">${escapeHtml(gistId)}</code>`;
+      fb.className = 'alert-msg';
+    } catch (err) {
+      fb.textContent = err.message || 'Error conectando con GitHub.';
+      fb.className = 'alert-msg err';
+      updateCloudUI(false, 'Nube: Error');
     }
+  });
 
-    async function deleteCierre(id) {
-      if (!isSupervisor()) return;
-      appState.cierres = (appState.cierres || []).filter((c) => c.id !== id);
-      saveLocalState();
-      renderTable();
-      await syncWithGist();
-    }
-
-    function exportJson() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `cierres_unitas_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    document.getElementById('btn-open-login').addEventListener('click', openLoginModal);
-    document.getElementById('btn-close-login').addEventListener('click', closeLoginModal);
-
-    document.getElementById('btn-logout').addEventListener('click', () => {
-      setSession(null);
-      setStatus('Sesión cerrada.', false);
-    });
-
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = document.getElementById('login-user').value.trim().toLowerCase();
-      const pass = document.getElementById('login-pass').value;
-      const hash = await hashPassword(pass);
-
-      const found = usersState.find(
-        (u) => u.username.toLowerCase() === username && u.active && u.passwordHash === hash
-      );
-
-      if (!found) {
-        document.getElementById('login-error').textContent = 'Usuario o contraseña incorrectos (o cuenta inactiva).';
-        return;
-      }
-
-      setSession(found);
-      document.getElementById('login-pass').value = '';
-      closeLoginModal();
-      setStatus(`Bienvenido, ${found.name} (${found.role}).`, false);
-    });
-
-    document.getElementById('btn-toggle-cfg').addEventListener('click', () => {
-      if (!isSupervisor()) {
-        setStatus('Solo supervisores pueden abrir Ajustes y Usuarios.', true);
-        openLoginModal();
-        return;
-      }
-      document.getElementById('cfg-panel').classList.toggle('open');
-      renderUsersTable();
-    });
-
-    document.getElementById('btn-save-cfg').addEventListener('click', async () => {
-      if (!isSupervisor()) return;
-      saveCloudCfg(document.getElementById('cfg-gist-id').value, document.getElementById('cfg-token').value);
-      await syncWithGist();
-    });
-
-    document.getElementById('btn-add-user').addEventListener('click', async () => {
-      if (!isSupervisor()) return;
-      const username = document.getElementById('new-username').value.trim().toLowerCase();
-      const name = document.getElementById('new-fullname').value.trim();
-      const password = document.getElementById('new-password').value;
-      const role = document.getElementById('new-role').value === 'supervisor' ? 'supervisor' : 'vendedor';
-
-      if (!username || !name || password.length < 4) {
-        setStatus('Completa usuario, nombre y contraseña (mín. 4 caracteres).', true);
-        return;
-      }
-
-      const passwordHash = await hashPassword(password);
-      const existing = usersState.find((u) => u.username === username);
-      if (existing) {
-        existing.name = name;
-        existing.passwordHash = passwordHash;
-        existing.role = role;
-        existing.active = true;
-      } else {
-        usersState.push({ username, name, passwordHash, role, active: true });
-      }
-
-      saveUsers();
-      renderUsersTable();
-      document.getElementById('user-form').reset();
-      setStatus(`Usuario ${username} guardado.`, false);
-    });
-
-    document.getElementById('caja-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser) {
-        setStatus('Inicia sesión como vendedor o supervisor para guardar.', true);
-        openLoginModal();
-        return;
-      }
-
-      const s = calcSummary();
-      const cierre = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        fecha: document.getElementById('fecha').value || new Date().toISOString().slice(0, 10),
-        turno: document.getElementById('turno').value,
-        vendedor: document.getElementById('vendedor').value.trim(),
-        registradoPor: currentUser.username,
-        efectivoUsd: s.usd,
-        efectivoBs: s.bs,
-        punto: s.punto,
-        pmovil: s.pmovil,
-        totalContado: s.contado,
-        totalSistema: s.sistema,
-        diferencia: s.diff,
-        nota: document.getElementById('nota').value.trim(),
-        synced: false,
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-
-      appState.cierres = mergeCierres([cierre], appState.cierres);
-      saveLocalState();
-      renderTable();
-      setStatus('Guardado local. Sincronizando...', false);
-      await syncWithGist();
-    });
-
-    document.getElementById('btn-copiar').addEventListener('click', () => {
-      const s = calcSummary();
-      const txt = buildResumenText({
-        fecha: document.getElementById('fecha').value || new Date().toISOString().slice(0, 10),
-        turno: document.getElementById('turno').value,
-        vendedor: document.getElementById('vendedor').value.trim() || 'Sin nombre',
-        efectivoUsd: s.usd,
-        efectivoBs: s.bs,
-        punto: s.punto,
-        pmovil: s.pmovil,
-        totalContado: s.contado,
-        totalSistema: s.sistema,
-        diferencia: s.diff,
-        nota: document.getElementById('nota').value.trim()
+  // --- SERVICE WORKER OFFLINE ---
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    const swCode = `
+      const CACHE_NAME = 'unitas-cierre-v7';
+      self.addEventListener('install', (event) => {
+        event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])));
+        self.skipWaiting();
       });
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(
-          () => setStatus('Resumen copiado para WhatsApp.', false),
-          () => prompt('Copia el resumen:', txt)
+      self.addEventListener('activate', (event) => {
+        event.waitUntil(
+          caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
         );
-      } else {
-        prompt('Copia el resumen:', txt);
-      }
-    });
-
-    document.getElementById('btn-limpiar').addEventListener('click', () => {
-      ['sistema', 'efectivo-usd', 'efectivo-bs', 'punto', 'pmovil', 'nota'].forEach((id) => {
-        document.getElementById(id).value = '';
+        self.clients.claim();
       });
-      if (!currentUser || currentUser.role === 'supervisor') {
-        document.getElementById('vendedor').value = '';
-      } else {
-        document.getElementById('vendedor').value = currentUser.name;
-      }
-      calcSummary();
-      setStatus('', false);
-    });
+      self.addEventListener('fetch', (event) => {
+        if (event.request.method !== 'GET') return;
+        const url = new URL(event.request.url);
+        if (url.hostname === 'api.github.com') return;
+        event.respondWith(
+          fetch(event.request)
+            .then((res) => {
+              if (res && res.status === 200 && url.origin === self.location.origin) {
+                const clone = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+              }
+              return res;
+            })
+            .catch(() => caches.match(event.request).then((cached) => cached || caches.match(self.registration.scope)))
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).then(() => setTimeout(() => URL.revokeObjectURL(swUrl), 5000)).catch(() => {});
+  }
 
-    document.getElementById('btn-sync').addEventListener('click', syncWithGist);
-    document.getElementById('btn-export-top').addEventListener('click', exportJson);
-    document.getElementById('filtro-texto').addEventListener('input', renderTable);
-
-    document.getElementById('btn-import').addEventListener('click', () => {
-      if (!isSupervisor()) return;
-      document.getElementById('file-import').click();
-    });
-
-    document.getElementById('file-import').addEventListener('change', async (e) => {
-      if (!isSupervisor()) return;
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      try {
-        const parsed = JSON.parse(await f.text());
-        const incoming = Array.isArray(parsed.cierres) ? parsed.cierres : [];
-        appState.cierres = mergeCierres(appState.cierres, incoming);
-        saveLocalState();
-        renderTable();
-        setStatus(`Importados ${incoming.length} cierres.`, false);
-        await syncWithGist();
-      } catch (err) {
-        setStatus('JSON no válido.', true);
-      } finally {
-        e.target.value = '';
-      }
-    });
-
-    ['sistema', 'efectivo-usd', 'efectivo-bs', 'punto', 'pmovil'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', calcSummary);
-    });
-
-    document.getElementById('fecha').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('cfg-gist-id').value = cloudCfg.gistId;
-    document.getElementById('cfg-token').value = cloudCfg.token;
-
-    (async () => {
-      await initUsers();
-      updateNetBadge();
-      updateRoleUI();
-      calcSummary();
-      if (!currentUser) openLoginModal();
-      if (cloudCfg.gistId && cloudCfg.token) syncWithGist();
-    })();
-
-    window.addEventListener('online', async () => {
-      updateNetBadge();
-      if (cloudCfg.gistId && cloudCfg.token) await syncWithGist();
-    });
-    window.addEventListener('offline', () => {
-      updateNetBadge();
-      setStatus('Sin internet: tus cierres quedan guardados en este equipo.', true);
-    });
-
-    if ('serviceWorker' in navigator && window.isSecureContext) {
-      const swCode = `
-        const CACHE_NAME = 'unitas-cierre-v5';
-        self.addEventListener('install', (event) => {
-          event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])));
-          self.skipWaiting();
-        });
-        self.addEventListener('activate', (event) => {
-          event.waitUntil(
-            caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-          );
-          self.clients.claim();
-        });
-        self.addEventListener('fetch', (event) => {
-          if (event.request.method !== 'GET') return;
-          const url = new URL(event.request.url);
-          if (url.hostname === 'api.github.com') return;
-          event.respondWith(
-            fetch(event.request)
-              .then((res) => {
-                if (res && res.status === 200 && url.origin === self.location.origin) {
-                  const clone = res.clone();
-                  caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
-                }
-                return res;
-              })
-              .catch(() => caches.match(event.request).then((cached) => cached || caches.match(self.registration.scope)))
-          );
-        });
-      `;
-      const blob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(blob);
-      navigator.serviceWorker.register(swUrl).then(() => setTimeout(() => URL.revokeObjectURL(swUrl), 5000)).catch(() => {});
-    }
-  </script>
+  // Inicializar
+  setToday();
+  calcularTodo();
+  populateLoginSelects();
+  aplicarPermisosVista();
+  if (cloudCfg.token && cloudCfg.gistId) {
+    pullFromGist();
+  }
+</script>
 </body>
 </html>
