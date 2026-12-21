@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Unity · Cierre Diario de Caja | Farmacia Unitas Norte, C.A.</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#145338" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Caja Unitas" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #f4f6f5;
@@ -281,6 +287,7 @@
   </div>
   <div class="header-actions">
     <span class="pill role-sup hidden" id="activeUserPill"></span>
+    <button class="pill hidden" id="btnInstallApp" type="button">Instalar App</button>
     <button class="pill" id="btnOpenCloud" type="button">
       <span class="dot" id="cloudDot"></span>
       <span id="cloudStatusText">Nube: Conectar</span>
@@ -762,6 +769,7 @@
   }
   let cloudCfg = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{"token":"","gistId":""}');
   let currentUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+  let deferredInstallPrompt = null;
 
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseFloat($(id).value) || 0;
@@ -781,6 +789,20 @@
       }
     });
   })();
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    $('btnInstallApp').classList.remove('hidden');
+  });
+
+  $('btnInstallApp').addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice.catch(() => null);
+    deferredInstallPrompt = null;
+    $('btnInstallApp').classList.add('hidden');
+  });
 
   let toastTimer = null;
   function showToast(msg, isErr = false) {
@@ -1471,12 +1493,17 @@
     }
   });
 
-  // --- SERVICE WORKER OFFLINE ---
+  // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v7';
+      const CACHE_NAME = 'unitas-cierre-v8';
+      const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
-        event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope])));
+        event.waitUntil(
+          caches.open(CACHE_NAME).then((cache) =>
+            Promise.all(ASSETS.map((asset) => cache.add(asset).catch(() => null)))
+          )
+        );
         self.skipWaiting();
       });
       self.addEventListener('activate', (event) => {
@@ -1498,7 +1525,7 @@
               }
               return res;
             })
-            .catch(() => caches.match(event.request).then((cached) => cached || caches.match(self.registration.scope)))
+            .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
         );
       });
     `;
