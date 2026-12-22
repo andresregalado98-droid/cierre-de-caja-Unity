@@ -1361,7 +1361,13 @@
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}?t=${Date.now()}`, {
         headers: gistHeaders(cloudCfg.token)
       });
-      if (!res.ok) throw new Error('Error leyendo Gist');
+     if (!res.ok) {
+             const texto = await res.text().catch(() => '');
+            const error = new Error(`HTTP ${res.status} - ${texto.slice(0, 80) || res.statusText}`);
+             error.status = res.status;
+            throw error;
+       }
+
       const data = await res.json();
       const file = data.files && data.files[GIST_FILENAME];
       if (file && file.content) {
@@ -1397,7 +1403,8 @@
       }
       updateCloudUI(true, 'Nube: Sincronizado');
     } catch (err) {
-      updateCloudUI(false, 'Nube: Error');
+       updateCloudUI(false, 'Nube: ' + ((err && err.message) ? String(err.message).slice(0, 90) : 'Error'));
+
     }
   }
 
