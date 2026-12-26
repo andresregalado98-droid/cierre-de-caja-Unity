@@ -349,6 +349,32 @@
       display: block;
       overflow: visible;
     }
+    .chart-bar-item {
+      cursor: pointer;
+      transition: opacity .15s, stroke-width .15s;
+    }
+    .chart-bar-item:hover {
+      opacity: 0.85;
+    }
+    .chart-bar-item.selected {
+      stroke: #0f3f2a;
+      stroke-width: 2px;
+    }
+    .chart-selected-info {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid #bfe0cf;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .vendor-bars-list {
       display: flex;
       flex-direction: column;
@@ -843,6 +869,7 @@
             <button type="button" class="legend-btn" data-curr="cop"><i class="legend-dot" style="background:#2f855a;"></i>COP</button>
             <button type="button" class="legend-btn" data-curr="usd"><i class="legend-dot" style="background:#8ec5aa;"></i>USD / USDT</button>
           </div>
+          <div id="currencyBarInfo" class="chart-selected-info">Toca una barra para ver el valor exacto</div>
         </div>
 
         <div class="chart-box">
@@ -1585,6 +1612,7 @@
   function renderCurrencyUsdChart(fechaIso, vendedorFiltro) {
     const svg = $('chartCurrencyUsd');
     const titleEl = $('currencyChartTitle');
+    const infoEl = $('currencyBarInfo');
     const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
     const [y, m, d] = clean.split('-').map(Number);
 
@@ -1614,6 +1642,7 @@
         ? 'Comparativa por Moneda (en su moneda)'
         : `Comparativa · ${currMeta[activeCurrencyFilter].label}`;
     }
+    if (infoEl) infoEl.textContent = 'Toca una barra para ver el valor exacto';
 
     const maxVal = Math.max(
       1,
@@ -1648,15 +1677,26 @@
         const bh = (v / maxVal) * plotH;
         const bx = gx + bIdx * (barW + 4);
         const by = padTop + plotH - bh;
+        const exactText = formatFullCurrency(v, k);
         parts.push(
-          `<rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(0, bh)}" rx="3" fill="${meta.color}">` +
-          `<title>${escapeHtml(s.label)} · ${escapeHtml(meta.label)}: ${escapeHtml(formatFullCurrency(v, k))}</title></rect>`
+          `<rect class="chart-bar-item" data-label="${escapeHtml(s.label)}" data-curr-label="${escapeHtml(meta.label)}" data-val="${escapeHtml(exactText)}" x="${bx}" y="${by}" width="${barW}" height="${Math.max(4, bh)}" rx="3" fill="${meta.color}">` +
+          `<title>${escapeHtml(s.label)} · ${escapeHtml(meta.label)}: ${escapeHtml(exactText)}</title></rect>`
         );
       });
       parts.push(`<text x="${padLeft + idx * groupW + groupW / 2}" y="${height - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#16241d">${escapeHtml(s.label)}</text>`);
     });
 
     svg.innerHTML = parts.join('');
+
+    svg.querySelectorAll('.chart-bar-item').forEach((bar) => {
+      bar.addEventListener('click', () => {
+        svg.querySelectorAll('.chart-bar-item').forEach((b) => b.classList.remove('selected'));
+        bar.classList.add('selected');
+        if (infoEl) {
+          infoEl.textContent = `${bar.dataset.label} · ${bar.dataset.currLabel}: ${bar.dataset.val}`;
+        }
+      });
+    });
   }
 
   document.querySelectorAll('#currencyLegendBtns .legend-btn').forEach((btn) => {
@@ -2146,7 +2186,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v14';
+      const CACHE_NAME = 'unitas-cierre-v15';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
@@ -2195,4 +2235,3 @@
 </script>
 </body>
 </html>
-
