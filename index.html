@@ -92,7 +92,7 @@
     .dot.err { background: #dc2626; }
 
     /* Layout */
-    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+    .container { max-width: 1060px; margin: 20px auto; padding: 0 16px; }
 
     /* Login Screen */
     .login-wrap {
@@ -212,6 +212,118 @@
     .diff-box.ok { background: var(--primary-soft); color: var(--primary); border-color: #bfe0cf; }
     .diff-box.faltante { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .diff-box.sobrante { background: var(--info-soft); color: var(--info); border-color: #bfdbfe; }
+
+    /* Supervisor Period Currency Panel & Charts */
+    .sup-period-card {
+      border: 1px solid #bfe0cf;
+      background: #f9fcfa;
+    }
+    .period-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: #e6f2ec;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #bfe0cf;
+      flex-wrap: wrap;
+    }
+    .period-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .period-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .currency-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 880px) { .currency-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .currency-kpi-grid { grid-template-columns: 1fr; } }
+    .currency-kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .currency-kpi .k-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+    .currency-kpi .k-val { font-size: 17px; font-weight: 800; color: var(--text); margin-top: 3px; }
+    .currency-kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .chart-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    svg.chart-svg {
+      width: 100%;
+      height: 210px;
+      display: block;
+      overflow: visible;
+    }
+
+    .cierre-currency-detail {
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 12px;
+    }
+    @media (max-width: 680px) { .cierre-currency-detail { grid-template-columns: 1fr; } }
+    .cierre-currency-cell {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
 
     /* Buttons */
     .btn {
@@ -337,7 +449,7 @@
 
     <div id="loginError" class="alert-msg err hidden"></div>
     <p style="font-size:11.5px; color:var(--muted); margin-top:14px; text-align:center;">
-      Los vendedores solo pueden cargar su cierre diario. Historial y Auditoría son exclusivos para los 3 supervisores.
+      Los vendedores solo pueden cargar su cierre diario. Historial, Auditoría, gráficas y desglose por monedas son exclusivos para los 3 supervisores.
     </p>
   </div>
 </div>
@@ -381,7 +493,6 @@
           <span class="section-tag">Conversión a Bs</span>
         </div>
 
-        <!-- Bolívares en Efectivo -->
         <div class="pay-row">
           <div class="pay-row-head">
             <span>Bolívares en Efectivo (Bs)</span>
@@ -393,7 +504,6 @@
           </div>
         </div>
 
-        <!-- Pago Móvil -->
         <div class="pay-row">
           <div class="pay-row-head">
             <span>Pago Móvil (Bs)</span>
@@ -411,7 +521,6 @@
           </div>
         </div>
 
-        <!-- Tasa del Día en Pesos -->
         <div class="pay-row" style="background: #f3faf6; border-color: #bfe0cf;">
           <div class="pay-row-head">
             <span>Tasa del Día en Pesos (COP) <small style="font-weight:500;color:var(--muted)">(Aplica a Pesos Efectivo, Bancolombia y Gastos en Pesos)</small></span>
@@ -422,7 +531,6 @@
           </div>
         </div>
 
-        <!-- Pesos Colombianos Efectivo -->
         <div class="pay-row">
           <div class="pay-row-head">
             <span>Pesos Colombianos en Efectivo (COP ÷ Tasa Pesos)</span>
@@ -434,7 +542,6 @@
           </div>
         </div>
 
-        <!-- Bancolombia -->
         <div class="pay-row">
           <div class="pay-row-head">
             <span>Bancolombia (COP ÷ Tasa Pesos)</span>
@@ -446,7 +553,6 @@
           </div>
         </div>
 
-        <!-- Tasa del Día en Dólares -->
         <div class="pay-row" style="background: #f3faf6; border-color: #bfe0cf;">
           <div class="pay-row-head">
             <span>Tasa del Día en Dólares (Bs/$) <small style="font-weight:500;color:var(--muted)">(Aplica a Dólares Efectivo, Zelle, Binance y Gastos $)</small></span>
@@ -457,7 +563,6 @@
           </div>
         </div>
 
-        <!-- Dólares Efectivo -->
         <div class="pay-row">
           <div class="pay-row-head">
             <span>Dólares en Efectivo (USD × Tasa Dólar)</span>
@@ -469,7 +574,6 @@
           </div>
         </div>
 
-        <!-- Zelle -->
         <div class="pay-row">
           <div class="pay-row-head">
             <span>Zelle (USD × Tasa Dólar)</span>
@@ -481,7 +585,6 @@
           </div>
         </div>
 
-        <!-- Binance -->
         <div class="pay-row">
           <div class="pay-row-head">
             <span>Binance (USDT × Tasa Dólar)</span>
@@ -493,7 +596,6 @@
           </div>
         </div>
 
-        <!-- Gastos en Efectivo Multimoneda -->
         <div class="pay-row" style="border-color: #bfe0cf; background: #f3faf6;">
           <div class="pay-row-head">
             <span>Gastos en Efectivo (Bs, Pesos o Dólares) <small style="font-weight:500;color:var(--muted)">(Se totaliza en Bs y se suma al total)</small></span>
@@ -553,7 +655,6 @@
           <span class="val" id="totalCierrePunto">0,00 Bs</span>
         </div>
 
-        <!-- TOTALES CONSOLIDADOS -->
         <div class="grand-total-grid">
           <div class="grand-box">
             <div class="lbl">Total General Recibido (Efectivo + Punto)</div>
@@ -567,7 +668,6 @@
           </div>
         </div>
 
-        <!-- Botón de guardado para VENDEDORES -->
         <div class="actions-footer" id="vendorSubmitBox">
           <button type="button" class="btn btn-outline" id="btnLimpiarFormVend">Limpiar</button>
           <button type="submit" class="btn btn-primary">Enviar Cierre de Caja</button>
@@ -613,6 +713,49 @@
 
   <!-- TAB 2: HISTORIAL Y AUDITORÍA (SOLO SUPERVISORES) -->
   <div id="historyTab" class="hidden">
+    <!-- FUNCIÓN EXCLUSIVA DE SUPERVISOR: DESGLOSE POR MONEDAS + GRÁFICAS COMPARATIVAS -->
+    <div class="card sup-period-card hidden" id="supervisorPeriodCard">
+      <div class="card-header">
+        <div class="card-title">Desglose por Monedas (Solo Supervisor)</div>
+        <div class="period-switch" id="periodSwitch">
+          <button type="button" class="period-btn active" data-period="semanal">Semanal</button>
+          <button type="button" class="period-btn" data-period="mensual">Mensual</button>
+          <button type="button" class="period-btn" data-period="trimestral">Trimestral</button>
+          <button type="button" class="period-btn" data-period="anual">Anual</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="periodLabelDesc" style="font-size:12.5px; color:var(--muted); font-weight:600;">Fecha de referencia:</span>
+        <select id="selectCierrePeriodo" style="width:auto; min-width:260px; padding:7px 10px; font-size:12.5px;"></select>
+      </div>
+      <div id="supervisorPeriodContent"></div>
+
+      <div class="charts-grid">
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>Comparativa por Moneda (Bs Equivalente)</span>
+            <span class="section-tag">Semanas · Trimestres · Años</span>
+          </div>
+          <svg class="chart-svg" id="chartGroupedBars" viewBox="0 0 500 210" preserveAspectRatio="none"></svg>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#145338;"></i>Bolívares</span>
+            <span><i class="legend-dot" style="background:#3d8b68;"></i>Pesos Eq.</span>
+            <span><i class="legend-dot" style="background:#8ec5aa;"></i>Dólares Eq.</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>Tendencia de Ventas Consolidadas</span>
+            <span class="section-tag" id="trendSubtitle">Histórico</span>
+          </div>
+          <svg class="chart-svg" id="chartTrendLine" viewBox="0 0 500 210" preserveAspectRatio="none"></svg>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#145338;"></i>Total Consolidado (Bs)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-header">
         <div class="card-title">Filtros de Auditoría</div>
@@ -730,6 +873,13 @@
   const SESSION_KEY = 'unitas_caja_session_v4';
   const GIST_FILENAME = 'unitas_caja_cierres.json';
 
+  const PERIOD_LABELS = {
+    semanal: 'Semanal (7d)',
+    mensual: 'Mensual',
+    trimestral: 'Trimestral',
+    anual: 'Anual'
+  };
+
   const DEFAULT_USERS = {
     supervisors: [
       { id: 'sup_1', name: 'Supervisor 1', pin: '1001' },
@@ -770,6 +920,9 @@
   let cloudCfg = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{"token":"","gistId":""}');
   let currentUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
   let deferredInstallPrompt = null;
+  let activePeriod = 'semanal';
+  let selectedPeriodCierreId = null;
+  const expandedPeriodRows = new Set();
 
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseFloat($(id).value) || 0;
@@ -831,6 +984,9 @@
   }
   function fmtUsd(n) {
     return '$ ' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtCop(n) {
+    return (Number(n) || 0).toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' COP';
   }
   function setToday() {
     $('fechaCierre').value = new Date().toISOString().split('T')[0];
@@ -925,6 +1081,7 @@
 
     $('supervisorTabs').classList.toggle('hidden', !isSup);
     $('auditoriaCard').classList.toggle('hidden', !isSup);
+    $('supervisorPeriodCard').classList.toggle('hidden', !isSup);
     $('vendorSubmitBox').classList.toggle('hidden', isSup);
 
     if (!isSup) {
@@ -1052,6 +1209,314 @@
     el.addEventListener('change', calcularTodo);
   });
 
+  // --- DESGLOSE POR MONEDAS Y GRÁFICAS (SOLO SUPERVISOR) ---
+  function getPeriodRange(fechaIso, period) {
+    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const [y, m, d] = clean.split('-').map(Number);
+
+    if (period === 'mensual') {
+      const start = new Date(y, m - 1, 1, 0, 0, 0, 0);
+      const end = new Date(y, m, 0, 23, 59, 59, 999);
+      const label = start.toLocaleDateString('es-VE', { month: 'long', year: 'numeric' });
+      return { start, end, label: `Mes: ${label}` };
+    }
+    if (period === 'trimestral') {
+      const q = Math.floor((m - 1) / 3);
+      const start = new Date(y, q * 3, 1, 0, 0, 0, 0);
+      const end = new Date(y, q * 3 + 3, 0, 23, 59, 59, 999);
+      return { start, end, label: `Trimestre T${q + 1} ${y}` };
+    }
+    if (period === 'anual') {
+      const start = new Date(y, 0, 1, 0, 0, 0, 0);
+      const end = new Date(y, 11, 31, 23, 59, 59, 999);
+      return { start, end, label: `Año ${y}` };
+    }
+    const end = new Date(y, m - 1, d, 23, 59, 59, 999);
+    const start = new Date(y, m - 1, d - 6, 0, 0, 0, 0);
+    return { start, end, label: `${start.toISOString().slice(0, 10)} → ${end.toISOString().slice(0, 10)}` };
+  }
+
+  function calcularDesgloseMonedasEnRango(start, end, listaCierres) {
+    const acc = {
+      count: 0,
+      bsEfectivo: 0, pmMonto: 0, pmCant: 0, puntoBs: 0, gastosBs: 0, bsTotalBruto: 0,
+      copEfectivo: 0, bancolombiaCop: 0, gastosCop: 0, copEqBs: 0,
+      usdEfectivo: 0, zelleUsd: 0, binanceUsd: 0, gastosUsd: 0, usdEqBs: 0,
+      totalGeneralBs: 0, totalGeneralUsd: 0
+    };
+
+    listaCierres.forEach((c) => {
+      const parts = (c.fecha || '').slice(0, 10).split('-').map(Number);
+      if (parts.length !== 3) return;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+      if (dt < start || dt > end) return;
+
+      acc.count += 1;
+      const bsEf = Number(c.bsEfectivo) || 0;
+      const pmM = Number(c.pmMonto) || 0;
+      const pmC = parseInt(c.pmCant, 10) || 0;
+      const pto = Number(c.totalCierrePunto) || ((Number(c.b1) || 0) + (Number(c.b2) || 0) + (Number(c.b3) || 0));
+      const gBs = Number(c.gastosBs) || 0;
+
+      acc.bsEfectivo += bsEf;
+      acc.pmMonto += pmM;
+      acc.pmCant += pmC;
+      acc.puntoBs += pto;
+      acc.gastosBs += gBs;
+      acc.bsTotalBruto += bsEf + pmM + pto + gBs;
+
+      const copEf = Number(c.montoPesos) || 0;
+      const bancoCop = Number(c.montoBancolombia) || 0;
+      const gCop = Number(c.gastosPesos) || 0;
+      acc.copEfectivo += copEf;
+      acc.bancolombiaCop += bancoCop;
+      acc.gastosCop += gCop;
+      acc.copEqBs += (Number(c.eqPesos) || 0) + (Number(c.eqBancolombia) || 0) + (Number(c.eqGastosPesos) || 0);
+
+      const usdEf = Number(c.montoDolares) || 0;
+      const zelle = Number(c.montoZelle) || 0;
+      const binance = Number(c.montoBinance) || 0;
+      const gUsd = Number(c.gastosDolares) || 0;
+      acc.usdEfectivo += usdEf;
+      acc.zelleUsd += zelle;
+      acc.binanceUsd += binance;
+      acc.gastosUsd += gUsd;
+      acc.usdEqBs += (Number(c.eqDolares) || 0) + (Number(c.eqZelle) || 0) + (Number(c.eqBinance) || 0) + (Number(c.eqGastosDolares) || 0);
+
+      acc.totalGeneralBs += Number(c.totalGeneralBs) || 0;
+      acc.totalGeneralUsd += Number(c.totalGeneralUsd) || 0;
+    });
+    return acc;
+  }
+
+  function calcularDesgloseMonedas(fechaIso, period, listaCierres) {
+    const { start, end, label } = getPeriodRange(fechaIso, period);
+    return { label, ...calcularDesgloseMonedasEnRango(start, end, listaCierres) };
+  }
+
+  function renderGroupedBarsChart(fechaIso, listaCierres) {
+    const svg = $('chartGroupedBars');
+    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const [y, m, d] = clean.split('-').map(Number);
+
+    const wEnd = new Date(y, m - 1, d, 23, 59, 59, 999);
+    const wStart = new Date(y, m - 1, d - 6, 0, 0, 0, 0);
+
+    const q = Math.floor((m - 1) / 3);
+    const qStart = new Date(y, q * 3, 1, 0, 0, 0, 0);
+    const qEnd = new Date(y, q * 3 + 3, 0, 23, 59, 59, 999);
+
+    const yStart = new Date(y, 0, 1, 0, 0, 0, 0);
+    const yEnd = new Date(y, 11, 31, 23, 59, 59, 999);
+
+    const series = [
+      { label: 'Semana', data: calcularDesgloseMonedasEnRango(wStart, wEnd, listaCierres) },
+      { label: 'Trimestre', data: calcularDesgloseMonedasEnRango(qStart, qEnd, listaCierres) },
+      { label: 'Anual', data: calcularDesgloseMonedasEnRango(yStart, yEnd, listaCierres) }
+    ];
+
+    const maxVal = Math.max(
+      1,
+      ...series.flatMap((s) => [s.data.bsTotalBruto, s.data.copEqBs, s.data.usdEqBs])
+    );
+
+    const padLeft = 56, padRight = 14, padTop = 16, padBottom = 30;
+    const width = 500, height = 210;
+    const plotW = width - padLeft - padRight;
+    const plotH = height - padTop - padBottom;
+
+    let parts = [];
+    for (let i = 0; i <= 4; i++) {
+      const ratio = i / 4;
+      const yPos = padTop + plotH * (1 - ratio);
+      const valLabel = ((maxVal * ratio) / 1000).toFixed(0) + 'k';
+      parts.push(`<line x1="${padLeft}" y1="${yPos}" x2="${width - padRight}" y2="${yPos}" stroke="#e5ebe8" stroke-width="1" />`);
+      parts.push(`<text x="${padLeft - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#5c6e65">${valLabel}</text>`);
+    }
+
+    const groupW = plotW / series.length;
+    const barW = Math.min(28, (groupW - 28) / 3);
+    const colors = ['#145338', '#3d8b68', '#8ec5aa'];
+
+    series.forEach((s, idx) => {
+      const vals = [s.data.bsTotalBruto, s.data.copEqBs, s.data.usdEqBs];
+      const gx = padLeft + idx * groupW + (groupW - barW * 3 - 8) / 2;
+      vals.forEach((v, bIdx) => {
+        const bh = (v / maxVal) * plotH;
+        const bx = gx + bIdx * (barW + 4);
+        const by = padTop + plotH - bh;
+        parts.push(`<rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(0, bh)}" rx="3" fill="${colors[bIdx]}"><title>${escapeHtml(s.label)}: ${fmtBs(v)}</title></rect>`);
+      });
+      parts.push(`<text x="${padLeft + idx * groupW + groupW / 2}" y="${height - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#16241d">${escapeHtml(s.label)}</text>`);
+    });
+
+    svg.innerHTML = parts.join('');
+  }
+
+  function renderTrendLineChart(fechaIso, period, listaCierres) {
+    const svg = $('chartTrendLine');
+    const { start, end, label } = getPeriodRange(fechaIso, period);
+    $('trendSubtitle').textContent = PERIOD_LABELS[period];
+
+    const byDay = new Map();
+    listaCierres.forEach((c) => {
+      const parts = (c.fecha || '').slice(0, 10).split('-').map(Number);
+      if (parts.length !== 3) return;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+      if (dt >= start && dt <= end) {
+        const key = c.fecha.slice(0, 10);
+        byDay.set(key, (byDay.get(key) || 0) + (Number(c.totalGeneralBs) || 0));
+      }
+    });
+
+    const points = Array.from(byDay.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    const padLeft = 56, padRight = 16, padTop = 18, padBottom = 30;
+    const width = 500, height = 210;
+    const plotW = width - padLeft - padRight;
+    const plotH = height - padTop - padBottom;
+
+    if (!points.length) {
+      svg.innerHTML = `<text x="250" y="108" text-anchor="middle" font-size="12" fill="#5c6e65">Sin cierres en ${escapeHtml(label)}</text>`;
+      return;
+    }
+
+    const maxVal = Math.max(1, ...points.map((p) => p[1]));
+    let parts = [];
+    for (let i = 0; i <= 4; i++) {
+      const ratio = i / 4;
+      const yPos = padTop + plotH * (1 - ratio);
+      const valLabel = ((maxVal * ratio) / 1000).toFixed(0) + 'k';
+      parts.push(`<line x1="${padLeft}" y1="${yPos}" x2="${width - padRight}" y2="${yPos}" stroke="#e5ebe8" stroke-width="1" />`);
+      parts.push(`<text x="${padLeft - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#5c6e65">${valLabel}</text>`);
+    }
+
+    const coords = points.map(([dateStr, val], idx) => {
+      const x = points.length === 1
+        ? padLeft + plotW / 2
+        : padLeft + (idx / (points.length - 1)) * plotW;
+      const y = padTop + plotH - (val / maxVal) * plotH;
+      return { dateStr, val, x, y };
+    });
+
+    const linePts = coords.map((c) => `${c.x},${c.y}`).join(' ');
+    const areaPts = `${coords[0].x},${padTop + plotH} ${linePts} ${coords[coords.length - 1].x},${padTop + plotH}`;
+
+    parts.push(`<polygon points="${areaPts}" fill="#e6f2ec" opacity="0.85" />`);
+    parts.push(`<polyline fill="none" stroke="#145338" stroke-width="2.5" points="${linePts}" />`);
+
+    coords.forEach((c, idx) => {
+      parts.push(`<circle cx="${c.x}" cy="${c.y}" r="4" fill="#145338"><title>${escapeHtml(c.dateStr)}: ${fmtBs(c.val)}</title></circle>`);
+      if (idx === 0 || idx === coords.length - 1 || coords.length <= 6 || idx % Math.ceil(coords.length / 5) === 0) {
+        parts.push(`<text x="${c.x}" y="${height - 10}" text-anchor="middle" font-size="10" fill="#5c6e65">${escapeHtml(c.dateStr.slice(5))}</text>`);
+      }
+    });
+
+    svg.innerHTML = parts.join('');
+  }
+
+  document.querySelectorAll('#periodSwitch .period-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activePeriod = btn.dataset.period;
+      document.querySelectorAll('#periodSwitch .period-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.period === activePeriod);
+      });
+      renderHistorial();
+    });
+  });
+
+  window.toggleCurrencyDetail = function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    if (expandedPeriodRows.has(id)) expandedPeriodRows.delete(id);
+    else expandedPeriodRows.add(id);
+    renderHistorial();
+  };
+
+  window.verPeriodoDeCierre = function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    selectedPeriodCierreId = id;
+    expandedPeriodRows.add(id);
+    renderHistorial();
+    $('supervisorPeriodCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  function renderSupervisorPeriodPanel(listaOrdenada) {
+    const panel = $('supervisorPeriodContent');
+    const sel = $('selectCierrePeriodo');
+    if (!currentUser || currentUser.role !== 'supervisor') {
+      panel.innerHTML = '';
+      return;
+    }
+
+    if (!listaOrdenada.length) {
+      sel.innerHTML = '<option value="">Sin cierres</option>';
+      panel.innerHTML = '<p style="font-size:13px;color:var(--muted);margin-top:10px;">Registra cierres para ver el desglose por monedas y gráficas.</p>';
+      renderGroupedBarsChart(new Date().toISOString().slice(0, 10), []);
+      renderTrendLineChart(new Date().toISOString().slice(0, 10), activePeriod, []);
+      return;
+    }
+
+    if (!selectedPeriodCierreId || !listaOrdenada.some((c) => c.id === selectedPeriodCierreId)) {
+      selectedPeriodCierreId = listaOrdenada[0].id;
+    }
+
+    sel.innerHTML = listaOrdenada.map((c) => `
+      <option value="${escapeHtml(c.id)}" ${c.id === selectedPeriodCierreId ? 'selected' : ''}>
+        ${escapeHtml(c.fecha)} · ${escapeHtml(c.nombre)} (${fmtBs(c.totalGeneralBs)})
+      </option>
+    `).join('');
+
+    const cierreBase = listaOrdenada.find((c) => c.id === selectedPeriodCierreId) || listaOrdenada[0];
+    const m = calcularDesgloseMonedas(cierreBase.fecha, activePeriod, cierres);
+
+    panel.innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;">
+        <strong>${escapeHtml(PERIOD_LABELS[activePeriod])}</strong> · ${escapeHtml(m.label)} · <strong>${m.count}</strong> cierre(s)
+      </div>
+      <div class="currency-kpi-grid">
+        <div class="currency-kpi">
+          <div class="k-lbl">Bolívares (Bs)</div>
+          <div class="k-val">${fmtBs(m.bsTotalBruto)}</div>
+          <div class="k-sub">
+            Efec: ${fmtBs(m.bsEfectivo)} · PM (${m.pmCant}): ${fmtBs(m.pmMonto)}<br>
+            Punto: ${fmtBs(m.puntoBs)} · Gastos: ${fmtBs(m.gastosBs)}
+          </div>
+        </div>
+        <div class="currency-kpi">
+          <div class="k-lbl">Pesos (COP)</div>
+          <div class="k-val">${fmtCop(m.copEfectivo + m.bancolombiaCop + m.gastosCop)}</div>
+          <div class="k-sub">
+            Efec: ${fmtCop(m.copEfectivo)} · Banco: ${fmtCop(m.bancolombiaCop)}<br>
+            Eq. Bs: <strong>${fmtBs(m.copEqBs)}</strong>
+          </div>
+        </div>
+        <div class="currency-kpi">
+          <div class="k-lbl">Dólares (USD / USDT)</div>
+          <div class="k-val">${fmtUsd(m.usdEfectivo + m.zelleUsd + m.binanceUsd + m.gastosUsd)}</div>
+          <div class="k-sub">
+            Efec: ${fmtUsd(m.usdEfectivo)} · Zelle: ${fmtUsd(m.zelleUsd)} · Bin: ${fmtUsd(m.binanceUsd)}<br>
+            Eq. Bs: <strong>${fmtBs(m.usdEqBs)}</strong>
+          </div>
+        </div>
+        <div class="currency-kpi">
+          <div class="k-lbl">Total Consolidado</div>
+          <div class="k-val">${fmtBs(m.totalGeneralBs)}</div>
+          <div class="k-sub">
+            Ref. USD: <strong>${fmtUsd(m.totalGeneralUsd)}</strong><br>
+            Efectivo + Punto en el periodo
+          </div>
+        </div>
+      </div>
+    `;
+
+    renderGroupedBarsChart(cierreBase.fecha, cierres);
+    renderTrendLineChart(cierreBase.fecha, activePeriod, cierres);
+  }
+
+  $('selectCierrePeriodo').addEventListener('change', (e) => {
+    selectedPeriodCierreId = e.target.value;
+    renderHistorial();
+  });
+
   // --- GUARDAR CIERRE ---
   $('cierreForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1083,6 +1548,7 @@
       cierres.unshift(record);
     }
 
+    selectedPeriodCierreId = record.id;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
     if (isSup) renderHistorial();
     resetForm();
@@ -1112,11 +1578,15 @@
   function renderHistorial() {
     if (!currentUser || currentUser.role !== 'supervisor') return;
     $('countCierres').textContent = cierres.length;
+
+    const ordenados = [...cierres].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+    renderSupervisorPeriodPanel(ordenados);
+
     const fFecha = $('filtroFecha').value;
     const fVend = $('filtroVendedor').value.toLowerCase().trim();
     const fEst = $('filtroEstado').value;
 
-    const filtrados = cierres.filter((c) => {
+    const filtrados = ordenados.filter((c) => {
       if (fFecha && c.fecha !== fFecha) return false;
       if (fVend && !String(c.nombre || '').toLowerCase().includes(fVend)) return false;
       if (fEst && c.estadoVerificacion !== fEst) return false;
@@ -1138,7 +1608,32 @@
         else diffHtml = `<span style="color:var(--info);font-weight:700">Sobrante: +${fmtBs(c.diferencia)}</span>`;
       }
 
+      const m = calcularDesgloseMonedas(c.fecha, activePeriod, cierres);
+      const isExpanded = expandedPeriodRows.has(c.id);
       const safeId = escapeHtml(c.id);
+
+      const detailHtml = isExpanded
+        ? `
+          <div class="cierre-currency-detail">
+            <div class="cierre-currency-cell">
+              <div style="color:var(--muted);font-size:11px;">Bs (${escapeHtml(PERIOD_LABELS[activePeriod])})</div>
+              <div style="font-weight:700;color:var(--primary);">${fmtBs(m.bsTotalBruto)}</div>
+              <div style="font-size:11px;color:var(--muted);">Efec ${fmtBs(m.bsEfectivo)} · PM ${fmtBs(m.pmMonto)} · Pto ${fmtBs(m.puntoBs)}</div>
+            </div>
+            <div class="cierre-currency-cell">
+              <div style="color:var(--muted);font-size:11px;">Pesos COP (${escapeHtml(PERIOD_LABELS[activePeriod])})</div>
+              <div style="font-weight:700;color:var(--primary);">${fmtCop(m.copEfectivo + m.bancolombiaCop + m.gastosCop)}</div>
+              <div style="font-size:11px;color:var(--muted);">Eq. Bs: ${fmtBs(m.copEqBs)}</div>
+            </div>
+            <div class="cierre-currency-cell">
+              <div style="color:var(--muted);font-size:11px;">Dólares USD (${escapeHtml(PERIOD_LABELS[activePeriod])})</div>
+              <div style="font-weight:700;color:var(--primary);">${fmtUsd(m.usdEfectivo + m.zelleUsd + m.binanceUsd + m.gastosUsd)}</div>
+              <div style="font-size:11px;color:var(--muted);">Eq. Bs: ${fmtBs(m.usdEqBs)}</div>
+            </div>
+          </div>
+        `
+        : '';
+
       return `
         <div class="history-item">
           <div>
@@ -1152,9 +1647,12 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="status-pill ${isVerif ? 'status-verificado' : 'status-noverificado'}">${escapeHtml(c.estadoVerificacion)}</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="verPeriodoDeCierre('${safeId}')">${escapeHtml(PERIOD_LABELS[activePeriod])}: ${fmtBs(m.totalGeneralBs)}</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCurrencyDetail('${safeId}')">${isExpanded ? 'Ocultar Monedas' : 'Ver Monedas'}</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="cargarParaEditar('${safeId}')">Revisar / Auditar</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="eliminarCierre('${safeId}')">Borrar</button>
           </div>
+          ${detailHtml}
         </div>
       `;
     }).join('');
@@ -1361,12 +1859,12 @@
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}?t=${Date.now()}`, {
         headers: gistHeaders(cloudCfg.token)
       });
-     if (!res.ok) {
-             const texto = await res.text().catch(() => '');
-            const error = new Error(`HTTP ${res.status} - ${texto.slice(0, 80) || res.statusText}`);
-             error.status = res.status;
-            throw error;
-       }
+      if (!res.ok) {
+        const texto = await res.text().catch(() => '');
+        const error = new Error(`HTTP ${res.status} - ${texto.slice(0, 80) || res.statusText}`);
+        error.status = res.status;
+        throw error;
+      }
 
       const data = await res.json();
       const file = data.files && data.files[GIST_FILENAME];
@@ -1403,8 +1901,7 @@
       }
       updateCloudUI(true, 'Nube: Sincronizado');
     } catch (err) {
-       updateCloudUI(false, 'Nube: ' + ((err && err.message) ? String(err.message).slice(0, 90) : 'Error'));
-
+      updateCloudUI(false, 'Nube: ' + ((err && err.message) ? String(err.message).slice(0, 90) : 'Error'));
     }
   }
 
@@ -1503,7 +2000,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v8';
+      const CACHE_NAME = 'unitas-cierre-v12';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
