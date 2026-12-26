@@ -302,6 +302,31 @@
       gap: 6px;
       flex-wrap: wrap;
     }
+    .chart-legend-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .legend-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
     .chart-legend {
       display: flex;
       gap: 10px;
@@ -808,14 +833,15 @@
       <div class="charts-grid-3">
         <div class="chart-box">
           <div class="chart-title">
-            <span>Comparativa por Moneda (USD eq.)</span>
+            <span id="currencyChartTitle">Comparativa por Moneda (en su moneda)</span>
             <span class="section-tag">Sem · Tri · Año</span>
           </div>
           <svg class="chart-svg" id="chartCurrencyUsd" viewBox="0 0 360 220" preserveAspectRatio="none"></svg>
-          <div class="chart-legend">
-            <span><i class="legend-dot" style="background:#145338;"></i>Bs eq. $</span>
-            <span><i class="legend-dot" style="background:#2f855a;"></i>COP eq. $</span>
-            <span><i class="legend-dot" style="background:#8ec5aa;"></i>USD / USDT</span>
+          <div class="chart-legend-btns" id="currencyLegendBtns">
+            <button type="button" class="legend-btn active" data-curr="all">Todas</button>
+            <button type="button" class="legend-btn" data-curr="bs"><i class="legend-dot" style="background:#145338;"></i>Bs</button>
+            <button type="button" class="legend-btn" data-curr="cop"><i class="legend-dot" style="background:#2f855a;"></i>COP</button>
+            <button type="button" class="legend-btn" data-curr="usd"><i class="legend-dot" style="background:#8ec5aa;"></i>USD / USDT</button>
           </div>
         </div>
 
@@ -978,6 +1004,7 @@
   let currentUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
   let deferredInstallPrompt = null;
   let activePeriod = 'semanal';
+  let activeCurrencyFilter = 'all'; // 'all' | 'bs' | 'cop' | 'usd'
 
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseFloat($(id).value) || 0;
@@ -1431,7 +1458,7 @@
     $(id).addEventListener('change', renderHistorial);
   });
 
-  // --- REPORTES Y GRÁFICAS (CONSOLIDADO EN USD) ---
+  // --- REPORTES Y GRÁFICAS (CONSOLIDADO EN USD + COMPARATIVA EN SU MONEDA) ---
   function getPeriodRange(fechaIso, period) {
     const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
     const [y, m, d] = clean.split('-').map(Number);
@@ -1543,8 +1570,21 @@
     if (names.includes(prev)) sel.value = prev;
   }
 
+  function formatShortCurrency(val, curr) {
+    if (curr === 'usd') return '$' + (val >= 1000 ? (val / 1000).toFixed(1) + 'k' : val.toFixed(0));
+    if (curr === 'cop') return (val >= 1000000 ? (val / 1000000).toFixed(1) + 'M' : val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val.toFixed(0));
+    return (val >= 1000000 ? (val / 1000000).toFixed(1) + 'M' : val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val.toFixed(0)) + ' Bs';
+  }
+
+  function formatFullCurrency(val, curr) {
+    if (curr === 'usd') return fmtUsd(val);
+    if (curr === 'cop') return fmtCop(val);
+    return fmtBs(val);
+  }
+
   function renderCurrencyUsdChart(fechaIso, vendedorFiltro) {
     const svg = $('chartCurrencyUsd');
+    const titleEl = $('currencyChartTitle');
     const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
     const [y, m, d] = clean.split('-').map(Number);
 
@@ -1562,8 +1602,25 @@
       { label: 'Anual', data: calcularMetricasRango(yStart, yEnd, cierres, vendedorFiltro) }
     ];
 
-    const maxVal = Math.max(1, ...series.flatMap((s) => [s.data.bsEqUsd, s.data.copEqUsd, s.data.usdTotal]));
-    const padLeft = 46, padRight = 10, padTop = 16, padBottom = 30;
+    const currMeta = {
+      bs:  { key: 'bsTotal',  color: '#145338', label: 'Bolívares (Bs)' },
+      cop: { key: 'copTotal', color: '#2f855a', label: 'Pesos (COP)' },
+      usd: { key: 'usdTotal', color: '#8ec5aa', label: 'Dólares (USD / USDT)' }
+    };
+
+    const activeKeys = activeCurrencyFilter === 'all' ? ['bs', 'cop', 'usd'] : [activeCurrencyFilter];
+    if (titleEl) {
+      titleEl.textContent = activeCurrencyFilter === 'all'
+        ? 'Comparativa por Moneda (en su moneda)'
+        : `Comparativa · ${currMeta[activeCurrencyFilter].label}`;
+    }
+
+    const maxVal = Math.max(
+      1,
+      ...series.flatMap((s) => activeKeys.map((k) => s.data[currMeta[k].key] || 0))
+    );
+
+    const padLeft = 54, padRight = 10, padTop = 16, padBottom = 30;
     const width = 360, height = 220;
     const plotW = width - padLeft - padRight;
     const plotH = height - padTop - padBottom;
@@ -1572,29 +1629,46 @@
     for (let i = 0; i <= 4; i++) {
       const ratio = i / 4;
       const yPos = padTop + plotH * (1 - ratio);
-      const lbl = '$' + (maxVal * ratio >= 1000 ? ((maxVal * ratio) / 1000).toFixed(1) + 'k' : (maxVal * ratio).toFixed(0));
+      const lbl = activeCurrencyFilter === 'all'
+        ? (maxVal * ratio >= 1000 ? ((maxVal * ratio) / 1000).toFixed(0) + 'k' : (maxVal * ratio).toFixed(0))
+        : formatShortCurrency(maxVal * ratio, activeCurrencyFilter);
       parts.push(`<line x1="${padLeft}" y1="${yPos}" x2="${width - padRight}" y2="${yPos}" stroke="#e5ebe8" stroke-width="1" />`);
-      parts.push(`<text x="${padLeft - 6}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#5c6e65">${lbl}</text>`);
+      parts.push(`<text x="${padLeft - 6}" y="${yPos + 4}" text-anchor="end" font-size="9.5" fill="#5c6e65">${escapeHtml(lbl)}</text>`);
     }
 
     const groupW = plotW / series.length;
-    const barW = Math.min(24, (groupW - 20) / 3);
-    const colors = ['#145338', '#2f855a', '#8ec5aa'];
+    const cols = activeKeys.length;
+    const barW = Math.min(34, Math.max(12, (groupW - 22) / cols));
 
     series.forEach((s, idx) => {
-      const vals = [s.data.bsEqUsd, s.data.copEqUsd, s.data.usdTotal];
-      const gx = padLeft + idx * groupW + (groupW - barW * 3 - 6) / 2;
-      vals.forEach((v, bIdx) => {
+      const gx = padLeft + idx * groupW + (groupW - (barW * cols + (cols - 1) * 4)) / 2;
+      activeKeys.forEach((k, bIdx) => {
+        const meta = currMeta[k];
+        const v = s.data[meta.key] || 0;
         const bh = (v / maxVal) * plotH;
-        const bx = gx + bIdx * (barW + 3);
+        const bx = gx + bIdx * (barW + 4);
         const by = padTop + plotH - bh;
-        parts.push(`<rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(0, bh)}" rx="3" fill="${colors[bIdx]}"><title>${escapeHtml(s.label)}: ${fmtUsd(v)}</title></rect>`);
+        parts.push(
+          `<rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(0, bh)}" rx="3" fill="${meta.color}">` +
+          `<title>${escapeHtml(s.label)} · ${escapeHtml(meta.label)}: ${escapeHtml(formatFullCurrency(v, k))}</title></rect>`
+        );
       });
       parts.push(`<text x="${padLeft + idx * groupW + groupW / 2}" y="${height - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#16241d">${escapeHtml(s.label)}</text>`);
     });
 
     svg.innerHTML = parts.join('');
   }
+
+  document.querySelectorAll('#currencyLegendBtns .legend-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCurrencyFilter = btn.dataset.curr;
+      document.querySelectorAll('#currencyLegendBtns .legend-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.curr === activeCurrencyFilter);
+      });
+      const fechaRef = $('repFechaRef').value || new Date().toISOString().slice(0, 10);
+      renderCurrencyUsdChart(fechaRef, $('repVendedor').value);
+    });
+  });
 
   function renderTrendUsdChart(fechaIso, period, vendedorFiltro) {
     const svg = $('chartTrendUsd');
@@ -2072,7 +2146,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v13';
+      const CACHE_NAME = 'unitas-cierre-v14';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
@@ -2121,3 +2195,4 @@
 </script>
 </body>
 </html>
+
