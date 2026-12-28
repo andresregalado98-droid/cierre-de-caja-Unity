@@ -1220,14 +1220,15 @@
 
   const DEFAULT_USERS = {
     supervisors: [
-      { id: 'sup_1', name: 'Supervisor 1', pin: '1001' },
-      { id: 'sup_2', name: 'Supervisor 2', pin: '2002' },
-      { id: 'sup_3', name: 'Supervisor 3', pin: '3003' }
+      { id: 'sup_1', name: 'Supervisor 1', pin: '1001', updatedAt: '' },
+      { id: 'sup_2', name: 'Supervisor 2', pin: '2002', updatedAt: '' },
+      { id: 'sup_3', name: 'Supervisor 3', pin: '3003', updatedAt: '' }
     ],
     vendors: [
-      { id: 'vend_1', name: 'Vendedor 1', pin: '1111' },
-      { id: 'vend_2', name: 'Vendedor 2', pin: '2222' }
+      { id: 'vend_1', name: 'Vendedor 1', pin: '1111', updatedAt: '' },
+      { id: 'vend_2', name: 'Vendedor 2', pin: '2222', updatedAt: '' }
     ],
+    deletedVendors: {},
     updatedAt: new Date().toISOString()
   };
 
@@ -1235,8 +1236,125 @@
     return {
       supervisors: DEFAULT_USERS.supervisors.map((u) => ({ ...u })),
       vendors: DEFAULT_USERS.vendors.map((u) => ({ ...u })),
+      deletedVendors: { ...DEFAULT_USERS.deletedVendors },
       updatedAt: DEFAULT_USERS.updatedAt
     };
+  }
+
+  function isValidUsersPayload(u) {
+    return Boolean(
+      u &&
+      Array.isArray(u.supervisors) &&
+      u.supervisors.length === 3 &&
+      u.supervisors.every((s) => s && s.id && String(s.name || '').trim() && String(s.pin || '').trim()) &&
+      Array.isArray(u.vendors)
+    );
+  }
+
+  function normalizeUsersStore(raw) {
+    const base = cloneDefaultUsers();
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const deletedVendors = src.deletedVendors && typeof src.deletedVendors === 'object' ? { ...src.deletedVendors } : {};
+
+    const supMap = new Map(base.supervisors.map((s) => [s.id, { ...s, updatedAt: '' }]));
+    if (Array.isArray(src.supervisors)) {
+      src.supervisors.forEach((s) => {
+        if (!s || !s.id) return;
+        const prev = supMap.get(s.id);
+        supMap.set(s.id, {
+          id: s.id,
+          name: String(s.name || prev?.name || '').trim() || prev?.name || 'Supervisor',
+          pin: String(s.pin || prev?.pin || '').trim() || prev?.pin || '1001',
+          updatedAt: s.updatedAt || src.updatedAt || prev?.updatedAt || ''
+        });
+      });
+    }
+
+    const vendMap = new Map();
+    if (Array.isArray(src.vendors)) {
+      src.vendors.forEach((v) => {
+        if (!v || !v.id) return;
+        vendMap.set(v.id, {
+          id: v.id,
+          name: String(v.name || '').trim(),
+          pin: String(v.pin || '').trim(),
+          updatedAt: v.updatedAt || src.updatedAt || ''
+        });
+      });
+    }
+
+    const supervisors = ['sup_1', 'sup_2', 'sup_3'].map((id) => supMap.get(id));
+    const vendors = Array.from(vendMap.values()).filter((v) => v.name && v.pin);
+    const updatedAt = src.updatedAt || new Date().toISOString();
+
+    return { supervisors, vendors, deletedVendors, updatedAt };
+  }
+
+  function mergeUsersSafe(localUsers, remoteUsers) {
+    const loc = normalizeUsersStore(localUsers);
+    const remValid = isValidUsersPayload(remoteUsers);
+    const rem = remValid ? normalizeUsersStore(remoteUsers) : normalizeUsersStore({ updatedAt: '' });
+
+    const deletedVendors = { ...loc.deletedVendors };
+    Object.entries(rem.deletedVendors || {}).forEach(([id, ts]) => {
+      if (!deletedVendors[id] || String(ts) > String(deletedVendors[id])) {
+        deletedVendors[id] = ts;
+      }
+    });
+
+    const supervisors = ['sup_1', 'sup_2', 'sup_3'].map((id) => {
+      const lSup = loc.supervisors.find((s) => s.id === id);
+      const rSup = rem.supervisors.find((s) => s.id === id);
+      if (!remValid || !rSup) return lSup;
+      if (!lSup) return rSup;
+      return String(rSup.updatedAt || '') > String(lSup.updatedAt || '')
+        ? { ...lSup, ...rSup }
+        : { ...rSup, ...lSup };
+    });
+
+    const vendMap = new Map();
+    loc.vendors.forEach((v) => vendMap.set(v.id, { ...v }));
+    rem.vendors.forEach((rv) => {
+      const lv = vendMap.get(rv.id);
+      if (!lv) {
+        vendMap.set(rv.id, { ...rv });
+      } else if (String(rv.updatedAt || '') >= String(lv.updatedAt || '')) {
+        vendMap.set(rv.id, { ...lv, ...rv });
+      }
+    });
+
+    Object.entries(deletedVendors).forEach(([id, delTs]) => {
+      const v = vendMap.get(id);
+      if (v && String(delTs) >= String(v.updatedAt || '')) {
+        vendMap.delete(id);
+      }
+    });
+
+    const maxTs = [
+      loc.updatedAt,
+      rem.updatedAt,
+      ...supervisors.map((s) => s.updatedAt),
+      ...Array.from(vendMap.values()).map((v) => v.updatedAt)
+    ].filter(Boolean).sort().pop() || new Date().toISOString();
+
+    return {
+      supervisors,
+      vendors: Array.from(vendMap.values()),
+      deletedVendors,
+      updatedAt: maxTs
+    };
+  }
+
+  function mergeByIdUpdatedAt(localArr, remoteArr) {
+    const map = new Map();
+    [...(Array.isArray(localArr) ? localArr : []), ...(Array.isArray(remoteArr) ? remoteArr : [])].forEach((item) => {
+      if (!item || !item.id) return;
+      const prev = map.get(item.id);
+      if (!prev || String(item.updatedAt || '') >= String(prev.updatedAt || '')) {
+        map.set(item.id, item);
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
   }
 
   function escapeHtml(str) {
@@ -1264,13 +1382,9 @@
 
   let cierres = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let gastosFlujo = JSON.parse(localStorage.getItem(GASTOS_KEY) || '[]');
-  let usersData = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || cloneDefaultUsers();
-  if (!Array.isArray(usersData.supervisors) || usersData.supervisors.length !== 3) {
-    usersData.supervisors = cloneDefaultUsers().supervisors;
-  }
-  if (!Array.isArray(usersData.vendors)) {
-    usersData.vendors = cloneDefaultUsers().vendors;
-  }
+  let usersData = normalizeUsersStore(JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || cloneDefaultUsers());
+  localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
+
   let cloudCfg = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{"token":"","gistId":""}');
   let currentUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
   let deferredInstallPrompt = null;
@@ -2768,11 +2882,14 @@
     const name = $(`supName_${id}`).value.trim();
     const pin = $(`supPin_${id}`).value.trim();
     if (!name || !pin) return showToast('Nombre y PIN son obligatorios.', true);
+    usersData = normalizeUsersStore(usersData);
     const sup = usersData.supervisors.find((s) => s.id === id);
     if (sup) {
+      const now = new Date().toISOString();
       sup.name = name;
       sup.pin = pin;
-      usersData.updatedAt = new Date().toISOString();
+      sup.updatedAt = now;
+      usersData.updatedAt = now;
       localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
       populateLoginSelects();
       if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
@@ -2787,8 +2904,12 @@
     const pin = $('newVendPin').value.trim();
     if (!name || !pin) return;
 
-    usersData.vendors.push({ id: 'vend_' + Date.now(), name, pin });
-    usersData.updatedAt = new Date().toISOString();
+    const now = new Date().toISOString();
+    const id = 'vend_' + Date.now();
+    usersData = normalizeUsersStore(usersData);
+    delete usersData.deletedVendors[id];
+    usersData.vendors.push({ id, name, pin, updatedAt: now });
+    usersData.updatedAt = now;
     localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
     $('newVendName').value = '';
     $('newVendPin').value = '';
@@ -2802,8 +2923,11 @@
   window.eliminarVendedor = function(id) {
     if (!currentUser || currentUser.role !== 'supervisor') return;
     askConfirm('¿Eliminar este usuario de vendedor?', async () => {
+      const now = new Date().toISOString();
+      usersData = normalizeUsersStore(usersData);
       usersData.vendors = usersData.vendors.filter((v) => v.id !== id);
-      usersData.updatedAt = new Date().toISOString();
+      usersData.deletedVendors[id] = now;
+      usersData.updatedAt = now;
       localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
       renderUsuariosAdmin();
       populateLoginSelects();
@@ -2863,7 +2987,7 @@
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // --- SINCRONIZACIÓN GITHUB GIST ---
+  // --- SINCRONIZACIÓN GITHUB GIST (BLINDADA) ---
   function updateCloudUI(ok, msg) {
     $('cloudDot').className = 'dot ' + (ok === true ? 'ok' : ok === false ? 'err' : '');
     $('cloudStatusText').textContent = msg;
@@ -2897,37 +3021,22 @@
         const remoteGastos = !Array.isArray(parsed) && Array.isArray(parsed.gastosFlujo) ? parsed.gastosFlujo : [];
         const remoteUsers = !Array.isArray(parsed) ? parsed.users : null;
 
-        if (Array.isArray(remoteCierres)) {
-          const map = new Map();
-          [...cierres, ...remoteCierres].forEach((item) => {
-            if (!item || !item.id) return;
-            const prev = map.get(item.id);
-            if (!prev || (item.updatedAt || '') >= (prev.updatedAt || '')) {
-              map.set(item.id, item);
-            }
-          });
-          cierres = Array.from(map.values()).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+        if (Array.isArray(remoteCierres) && remoteCierres.length) {
+          cierres = mergeByIdUpdatedAt(cierres, remoteCierres);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
         }
 
         if (Array.isArray(remoteGastos) && remoteGastos.length) {
-          const gMap = new Map();
-          [...gastosFlujo, ...remoteGastos].forEach((item) => {
-            if (!item || !item.id) return;
-            const prev = gMap.get(item.id);
-            if (!prev || (item.updatedAt || '') >= (prev.updatedAt || '')) {
-              gMap.set(item.id, item);
-            }
-          });
-          gastosFlujo = Array.from(gMap.values()).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+          gastosFlujo = mergeByIdUpdatedAt(gastosFlujo, remoteGastos);
           localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
         }
 
-        if (remoteUsers && Array.isArray(remoteUsers.supervisors) && remoteUsers.supervisors.length === 3) {
-          if (!usersData.updatedAt || (remoteUsers.updatedAt || '') >= usersData.updatedAt) {
-            usersData = remoteUsers;
-            localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
-          }
+        if (isValidUsersPayload(remoteUsers)) {
+          usersData = mergeUsersSafe(usersData, remoteUsers);
+          localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
+        } else {
+          usersData = normalizeUsersStore(usersData);
+          localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
         }
 
         populateLoginSelects();
@@ -2947,6 +3056,39 @@
   async function pushToGist() {
     if (!cloudCfg.token || !cloudCfg.gistId) return;
     try {
+      let remoteCierres = [];
+      let remoteGastos = [];
+      let remoteUsers = null;
+
+      const getRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}?t=${Date.now()}`, {
+        headers: gistHeaders(cloudCfg.token)
+      });
+      if (getRes.ok) {
+        const getData = await getRes.json();
+        const file = getData.files && getData.files[GIST_FILENAME];
+        if (file && file.content) {
+          const parsed = JSON.parse(file.content);
+          remoteCierres = Array.isArray(parsed) ? parsed : (parsed.cierres || []);
+          remoteGastos = !Array.isArray(parsed) && Array.isArray(parsed.gastosFlujo) ? parsed.gastosFlujo : [];
+          remoteUsers = !Array.isArray(parsed) ? parsed.users : null;
+        }
+      }
+
+      const mergedCierres = mergeByIdUpdatedAt(cierres, remoteCierres);
+      const mergedGastos = mergeByIdUpdatedAt(gastosFlujo, remoteGastos);
+      const mergedUsers = mergeUsersSafe(usersData, remoteUsers);
+
+      if (!isValidUsersPayload(mergedUsers)) {
+        throw new Error('Bloque de usuarios inválido; subida abortada por seguridad.');
+      }
+
+      cierres = mergedCierres;
+      gastosFlujo = mergedGastos;
+      usersData = mergedUsers;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
+      localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
+      localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
+
       const payload = { cierres, gastosFlujo, users: usersData };
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
         method: 'PATCH',
@@ -3001,6 +3143,7 @@
     fb.className = 'alert-msg';
 
     try {
+      usersData = normalizeUsersStore(usersData);
       if (!gistId) {
         const res = await fetch('https://api.github.com/gists', {
           method: 'POST',
@@ -3039,7 +3182,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v19';
+      const CACHE_NAME = 'unitas-cierre-v20';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
