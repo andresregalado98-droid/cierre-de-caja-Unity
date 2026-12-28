@@ -791,7 +791,6 @@
 
   <!-- TAB 2: GASTOS Y FLUJO DE CAJA -->
   <div id="gastosTab" class="hidden">
-    <!-- GASTOS POR MONEDA (MES ACTUAL, INCLUYENDO GASTOS DE CADA CIERRE) -->
     <div class="card" id="gfCurrencySummaryCard" style="margin-bottom: 16px;">
       <div class="card-header">
         <div>
@@ -1685,6 +1684,28 @@
   document.querySelectorAll('#cierreForm input, #cierreForm select').forEach((el) => {
     el.addEventListener('input', calcularTodo);
     el.addEventListener('change', calcularTodo);
+  });
+
+  // --- EVITAR ENVÍO CON ENTER Y PASAR A LA SIGUIENTE CASILLA ---
+  $('cierreForm').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const target = e.target;
+    if (!target || target.tagName === 'BUTTON' || target.type === 'submit' || target.type === 'textarea') return;
+
+    e.preventDefault();
+
+    const focusables = Array.from(
+      $('cierreForm').querySelectorAll('input:not([type="hidden"]):not([readonly]):not([disabled]), select:not([disabled]), textarea:not([disabled])')
+    ).filter((el) => el.offsetParent !== null);
+
+    const idx = focusables.indexOf(target);
+    if (idx !== -1 && idx + 1 < focusables.length) {
+      const next = focusables[idx + 1];
+      next.focus();
+      if (typeof next.select === 'function' && next.tagName === 'INPUT') {
+        next.select();
+      }
+    }
   });
 
   // --- GUARDAR CIERRE ---
@@ -3182,7 +3203,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v20';
+      const CACHE_NAME = 'unitas-cierre-v21';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
