@@ -1186,6 +1186,8 @@
 <script>
   const STORAGE_KEY = 'unitas_caja_cierres_v4';
   const GASTOS_KEY = 'unitas_caja_gastos_v1';
+  const DELETED_CIERRES_KEY = 'unitas_caja_deleted_cierres_v1';
+  const DELETED_GASTOS_KEY = 'unitas_caja_deleted_gastos_v1';
   const USERS_KEY = 'unitas_caja_users_v4';
   const CLOUD_KEY = 'unitas_caja_cloud_v1';
   const SESSION_KEY = 'unitas_caja_session_v4';
@@ -1219,16 +1221,16 @@
 
   const DEFAULT_USERS = {
     supervisors: [
-      { id: 'sup_1', name: 'Supervisor 1', pin: '1001', updatedAt: '' },
-      { id: 'sup_2', name: 'Supervisor 2', pin: '2002', updatedAt: '' },
-      { id: 'sup_3', name: 'Supervisor 3', pin: '3003', updatedAt: '' }
+      { id: 'sup_1', name: 'Supervisor 1', pin: '1001', updatedAt: '2000-01-01T00:00:00.000Z' },
+      { id: 'sup_2', name: 'Supervisor 2', pin: '2002', updatedAt: '2000-01-01T00:00:00.000Z' },
+      { id: 'sup_3', name: 'Supervisor 3', pin: '3003', updatedAt: '2000-01-01T00:00:00.000Z' }
     ],
     vendors: [
-      { id: 'vend_1', name: 'Vendedor 1', pin: '1111', updatedAt: '' },
-      { id: 'vend_2', name: 'Vendedor 2', pin: '2222', updatedAt: '' }
+      { id: 'vend_1', name: 'Vendedor 1', pin: '1111', updatedAt: '2000-01-01T00:00:00.000Z' },
+      { id: 'vend_2', name: 'Vendedor 2', pin: '2222', updatedAt: '2000-01-01T00:00:00.000Z' }
     ],
     deletedVendors: {},
-    updatedAt: new Date().toISOString()
+    updatedAt: '2000-01-01T00:00:00.000Z'
   };
 
   function cloneDefaultUsers() {
@@ -1240,14 +1242,21 @@
     };
   }
 
-  function isValidUsersPayload(u) {
+  function hasValidSupervisors(u) {
     return Boolean(
       u &&
       Array.isArray(u.supervisors) &&
       u.supervisors.length === 3 &&
-      u.supervisors.every((s) => s && s.id && String(s.name || '').trim() && String(s.pin || '').trim()) &&
-      Array.isArray(u.vendors)
+      u.supervisors.every((s) => s && s.id && String(s.name || '').trim() && String(s.pin || '').trim())
     );
+  }
+
+  function isValidUsersPayload(u) {
+    return Boolean(hasValidSupervisors(u) && Array.isArray(u.vendors));
+  }
+
+  function hasRealUsers(u) {
+    return Boolean(isValidUsersPayload(u) && u.vendors.length > 0);
   }
 
   function normalizeUsersStore(raw) {
@@ -1255,7 +1264,7 @@
     const src = raw && typeof raw === 'object' ? raw : {};
     const deletedVendors = src.deletedVendors && typeof src.deletedVendors === 'object' ? { ...src.deletedVendors } : {};
 
-    const supMap = new Map(base.supervisors.map((s) => [s.id, { ...s, updatedAt: '' }]));
+    const supMap = new Map(base.supervisors.map((s) => [s.id, { ...s }]));
     if (Array.isArray(src.supervisors)) {
       src.supervisors.forEach((s) => {
         if (!s || !s.id) return;
@@ -1264,7 +1273,7 @@
           id: s.id,
           name: String(s.name || prev?.name || '').trim() || prev?.name || 'Supervisor',
           pin: String(s.pin || prev?.pin || '').trim() || prev?.pin || '1001',
-          updatedAt: s.updatedAt || src.updatedAt || prev?.updatedAt || ''
+          updatedAt: s.updatedAt || src.updatedAt || prev?.updatedAt || '2000-01-01T00:00:00.000Z'
         });
       });
     }
@@ -1277,50 +1286,73 @@
           id: v.id,
           name: String(v.name || '').trim(),
           pin: String(v.pin || '').trim(),
-          updatedAt: v.updatedAt || src.updatedAt || ''
+          updatedAt: v.updatedAt || src.updatedAt || '2000-01-01T00:00:00.000Z'
         });
       });
     }
 
     const supervisors = ['sup_1', 'sup_2', 'sup_3'].map((id) => supMap.get(id));
     const vendors = Array.from(vendMap.values()).filter((v) => v.name && v.pin);
-    const updatedAt = src.updatedAt || new Date().toISOString();
+    const updatedAt = src.updatedAt || '2000-01-01T00:00:00.000Z';
 
     return { supervisors, vendors, deletedVendors, updatedAt };
   }
 
+  function mergeSupervisorEntry(localSup, remoteSup, fallbackSup) {
+    const base = { ...fallbackSup };
+    const lValid = localSup && String(localSup.name || '').trim() && String(localSup.pin || '').trim();
+    const rValid = remoteSup && String(remoteSup.name || '').trim() && String(remoteSup.pin || '').trim();
+
+    if (!lValid && !rValid) return base;
+    if (lValid && !rValid) return { ...base, ...localSup, name: String(localSup.name).trim(), pin: String(localSup.pin).trim() };
+    if (rValid && !lValid) return { ...base, ...remoteSup, name: String(remoteSup.name).trim(), pin: String(remoteSup.pin).trim() };
+
+    const lTs = String(localSup.updatedAt || '');
+    const rTs = String(remoteSup.updatedAt || '');
+    const winner = rTs > lTs ? remoteSup : localSup;
+    const loser = rTs > lTs ? localSup : remoteSup;
+
+    return {
+      ...base,
+      ...loser,
+      ...winner,
+      id: base.id,
+      name: String(winner.name || loser.name || base.name).trim(),
+      pin: String(winner.pin || loser.pin || base.pin).trim(),
+      updatedAt: rTs > lTs ? rTs : (lTs || base.updatedAt)
+    };
+  }
+
   function mergeUsersSafe(localUsers, remoteUsers) {
+    const base = cloneDefaultUsers();
     const loc = normalizeUsersStore(localUsers);
     const remValid = isValidUsersPayload(remoteUsers);
-    const rem = remValid ? normalizeUsersStore(remoteUsers) : normalizeUsersStore({ updatedAt: '' });
+    const rem = remValid ? normalizeUsersStore(remoteUsers) : null;
 
-    const deletedVendors = { ...loc.deletedVendors };
-    Object.entries(rem.deletedVendors || {}).forEach(([id, ts]) => {
-      if (!deletedVendors[id] || String(ts) > String(deletedVendors[id])) {
-        deletedVendors[id] = ts;
-      }
-    });
-
-    const supervisors = ['sup_1', 'sup_2', 'sup_3'].map((id) => {
+    const supervisors = ['sup_1', 'sup_2', 'sup_3'].map((id, idx) => {
       const lSup = loc.supervisors.find((s) => s.id === id);
-      const rSup = rem.supervisors.find((s) => s.id === id);
-      if (!remValid || !rSup) return lSup;
-      if (!lSup) return rSup;
-      return String(rSup.updatedAt || '') > String(lSup.updatedAt || '')
-        ? { ...lSup, ...rSup }
-        : { ...rSup, ...lSup };
+      const rSup = rem ? rem.supervisors.find((s) => s.id === id) : null;
+      return mergeSupervisorEntry(lSup, rSup, base.supervisors[idx]);
     });
+
+    const deletedVendors = mergeDeletedMaps(loc.deletedVendors, rem ? rem.deletedVendors : {});
 
     const vendMap = new Map();
-    loc.vendors.forEach((v) => vendMap.set(v.id, { ...v }));
-    rem.vendors.forEach((rv) => {
-      const lv = vendMap.get(rv.id);
-      if (!lv) {
-        vendMap.set(rv.id, { ...rv });
-      } else if (String(rv.updatedAt || '') >= String(lv.updatedAt || '')) {
-        vendMap.set(rv.id, { ...lv, ...rv });
+    if (rem && rem.vendors.length > 0 && loc.vendors.length === 0) {
+      rem.vendors.forEach((rv) => vendMap.set(rv.id, { ...rv }));
+    } else {
+      loc.vendors.forEach((v) => vendMap.set(v.id, { ...v }));
+      if (rem) {
+        rem.vendors.forEach((rv) => {
+          const lv = vendMap.get(rv.id);
+          if (!lv) {
+            vendMap.set(rv.id, { ...rv });
+          } else if (String(rv.updatedAt || '') >= String(lv.updatedAt || '')) {
+            vendMap.set(rv.id, { ...lv, ...rv });
+          }
+        });
       }
-    });
+    }
 
     Object.entries(deletedVendors).forEach(([id, delTs]) => {
       const v = vendMap.get(id);
@@ -1331,7 +1363,7 @@
 
     const maxTs = [
       loc.updatedAt,
-      rem.updatedAt,
+      rem?.updatedAt,
       ...supervisors.map((s) => s.updatedAt),
       ...Array.from(vendMap.values()).map((v) => v.updatedAt)
     ].filter(Boolean).sort().pop() || new Date().toISOString();
@@ -1344,7 +1376,19 @@
     };
   }
 
-  function mergeByIdUpdatedAt(localArr, remoteArr) {
+  function mergeDeletedMaps(localMap, remoteMap) {
+    const out = { ...(localMap && typeof localMap === 'object' ? localMap : {}) };
+    if (remoteMap && typeof remoteMap === 'object') {
+      Object.entries(remoteMap).forEach(([id, ts]) => {
+        if (!out[id] || String(ts) > String(out[id])) {
+          out[id] = ts;
+        }
+      });
+    }
+    return out;
+  }
+
+  function mergeByIdUpdatedAt(localArr, remoteArr, deletedMap = {}) {
     const map = new Map();
     [...(Array.isArray(localArr) ? localArr : []), ...(Array.isArray(remoteArr) ? remoteArr : [])].forEach((item) => {
       if (!item || !item.id) return;
@@ -1353,6 +1397,14 @@
         map.set(item.id, item);
       }
     });
+
+    Object.entries(deletedMap || {}).forEach(([id, delTs]) => {
+      const item = map.get(id);
+      if (item && String(delTs) >= String(item.updatedAt || '')) {
+        map.delete(id);
+      }
+    });
+
     return Array.from(map.values()).sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
   }
 
@@ -1381,6 +1433,8 @@
 
   let cierres = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let gastosFlujo = JSON.parse(localStorage.getItem(GASTOS_KEY) || '[]');
+  let deletedCierres = JSON.parse(localStorage.getItem(DELETED_CIERRES_KEY) || '{}');
+  let deletedGastos = JSON.parse(localStorage.getItem(DELETED_GASTOS_KEY) || '{}');
   let usersData = normalizeUsersStore(JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || cloneDefaultUsers());
   localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
 
@@ -1943,11 +1997,15 @@
   window.gfDeleteGasto = function(id) {
     if (!currentUser || currentUser.role !== 'supervisor') return;
     askConfirm('¿Seguro que deseas eliminar este gasto?', async () => {
+      const now = new Date().toISOString();
+      deletedGastos[id] = now;
+      localStorage.setItem(DELETED_GASTOS_KEY, JSON.stringify(deletedGastos));
+
       gastosFlujo = gastosFlujo.filter((x) => x.id !== id);
       localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
       renderGastosFlujoAll();
       if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
-      showToast('Gasto eliminado.');
+      showToast('Gasto eliminado definitivamente.');
     });
   };
 
@@ -2270,13 +2328,17 @@
   window.eliminarCierre = function(id) {
     if (!currentUser || currentUser.role !== 'supervisor') return;
     askConfirm('¿Seguro que deseas eliminar este registro de cierre?', async () => {
+      const now = new Date().toISOString();
+      deletedCierres[id] = now;
+      localStorage.setItem(DELETED_CIERRES_KEY, JSON.stringify(deletedCierres));
+
       cierres = cierres.filter((c) => c.id !== id);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
       renderHistorial();
       renderReportes();
       renderGastosFlujoAll();
       if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
-      showToast('Registro eliminado.');
+      showToast('Registro eliminado definitivamente.');
     });
   };
 
@@ -3008,7 +3070,7 @@
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // --- SINCRONIZACIÓN GITHUB GIST (BLINDADA) ---
+  // --- SINCRONIZACIÓN GITHUB GIST (BLINDADA + TOMBSTONES) ---
   function updateCloudUI(ok, msg) {
     $('cloudDot').className = 'dot ' + (ok === true ? 'ok' : ok === false ? 'err' : '');
     $('cloudStatusText').textContent = msg;
@@ -3027,12 +3089,7 @@
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}?t=${Date.now()}`, {
         headers: gistHeaders(cloudCfg.token)
       });
-      if (!res.ok) {
-        const texto = await res.text().catch(() => '');
-        const error = new Error(`HTTP ${res.status} - ${texto.slice(0, 80) || res.statusText}`);
-        error.status = res.status;
-        throw error;
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const data = await res.json();
       const file = data.files && data.files[GIST_FILENAME];
@@ -3040,23 +3097,23 @@
         const parsed = JSON.parse(file.content);
         const remoteCierres = Array.isArray(parsed) ? parsed : (parsed.cierres || []);
         const remoteGastos = !Array.isArray(parsed) && Array.isArray(parsed.gastosFlujo) ? parsed.gastosFlujo : [];
+        const remoteDeletedCierres = !Array.isArray(parsed) && parsed.deletedCierres ? parsed.deletedCierres : {};
+        const remoteDeletedGastos = !Array.isArray(parsed) && parsed.deletedGastos ? parsed.deletedGastos : {};
         const remoteUsers = !Array.isArray(parsed) ? parsed.users : null;
 
-        if (Array.isArray(remoteCierres) && remoteCierres.length) {
-          cierres = mergeByIdUpdatedAt(cierres, remoteCierres);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
-        }
+        deletedCierres = mergeDeletedMaps(deletedCierres, remoteDeletedCierres);
+        deletedGastos = mergeDeletedMaps(deletedGastos, remoteDeletedGastos);
+        localStorage.setItem(DELETED_CIERRES_KEY, JSON.stringify(deletedCierres));
+        localStorage.setItem(DELETED_GASTOS_KEY, JSON.stringify(deletedGastos));
 
-        if (Array.isArray(remoteGastos) && remoteGastos.length) {
-          gastosFlujo = mergeByIdUpdatedAt(gastosFlujo, remoteGastos);
-          localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
-        }
+        cierres = mergeByIdUpdatedAt(cierres, remoteCierres, deletedCierres);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
+
+        gastosFlujo = mergeByIdUpdatedAt(gastosFlujo, remoteGastos, deletedGastos);
+        localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
 
         if (isValidUsersPayload(remoteUsers)) {
           usersData = mergeUsersSafe(usersData, remoteUsers);
-          localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
-        } else {
-          usersData = normalizeUsersStore(usersData);
           localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
         }
 
@@ -3077,30 +3134,44 @@
   async function pushToGist() {
     if (!cloudCfg.token || !cloudCfg.gistId) return;
     try {
-      let remoteCierres = [];
-      let remoteGastos = [];
-      let remoteUsers = null;
-
       const getRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}?t=${Date.now()}`, {
         headers: gistHeaders(cloudCfg.token)
       });
-      if (getRes.ok) {
-        const getData = await getRes.json();
-        const file = getData.files && getData.files[GIST_FILENAME];
-        if (file && file.content) {
-          const parsed = JSON.parse(file.content);
-          remoteCierres = Array.isArray(parsed) ? parsed : (parsed.cierres || []);
-          remoteGastos = !Array.isArray(parsed) && Array.isArray(parsed.gastosFlujo) ? parsed.gastosFlujo : [];
-          remoteUsers = !Array.isArray(parsed) ? parsed.users : null;
-        }
+      if (!getRes.ok) throw new Error('No se pudo leer el Gist antes de guardar.');
+
+      const getData = await getRes.json();
+      const file = getData.files && getData.files[GIST_FILENAME];
+      let remoteCierres = [];
+      let remoteGastos = [];
+      let remoteDeletedCierres = {};
+      let remoteDeletedGastos = {};
+      let remoteUsers = null;
+
+      if (file && file.content) {
+        const parsed = JSON.parse(file.content);
+        remoteCierres = Array.isArray(parsed) ? parsed : (parsed.cierres || []);
+        remoteGastos = !Array.isArray(parsed) && Array.isArray(parsed.gastosFlujo) ? parsed.gastosFlujo : [];
+        remoteDeletedCierres = !Array.isArray(parsed) && parsed.deletedCierres ? parsed.deletedCierres : {};
+        remoteDeletedGastos = !Array.isArray(parsed) && parsed.deletedGastos ? parsed.deletedGastos : {};
+        remoteUsers = !Array.isArray(parsed) ? parsed.users : null;
       }
 
-      const mergedCierres = mergeByIdUpdatedAt(cierres, remoteCierres);
-      const mergedGastos = mergeByIdUpdatedAt(gastosFlujo, remoteGastos);
-      const mergedUsers = mergeUsersSafe(usersData, remoteUsers);
+      deletedCierres = mergeDeletedMaps(deletedCierres, remoteDeletedCierres);
+      deletedGastos = mergeDeletedMaps(deletedGastos, remoteDeletedGastos);
+
+      const mergedCierres = mergeByIdUpdatedAt(cierres, remoteCierres, deletedCierres);
+      const mergedGastos = mergeByIdUpdatedAt(gastosFlujo, remoteGastos, deletedGastos);
+
+      let mergedUsers = mergeUsersSafe(usersData, remoteUsers);
+      if (hasValidSupervisors(remoteUsers) && !hasValidSupervisors(mergedUsers)) {
+        mergedUsers.supervisors = normalizeUsersStore(remoteUsers).supervisors;
+      }
+      if (hasRealUsers(remoteUsers) && mergedUsers.vendors.length === 0) {
+        mergedUsers.vendors = normalizeUsersStore(remoteUsers).vendors;
+      }
 
       if (!isValidUsersPayload(mergedUsers)) {
-        throw new Error('Bloque de usuarios inválido; subida abortada por seguridad.');
+        throw new Error('Bloque de usuarios inválido; subida abortada.');
       }
 
       cierres = mergedCierres;
@@ -3108,9 +3179,11 @@
       usersData = mergedUsers;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
       localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
+      localStorage.setItem(DELETED_CIERRES_KEY, JSON.stringify(deletedCierres));
+      localStorage.setItem(DELETED_GASTOS_KEY, JSON.stringify(deletedGastos));
       localStorage.setItem(USERS_KEY, JSON.stringify(usersData));
 
-      const payload = { cierres, gastosFlujo, users: usersData };
+      const payload = { cierres, gastosFlujo, users: usersData, deletedCierres, deletedGastos };
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
         method: 'PATCH',
         headers: {
@@ -3176,7 +3249,7 @@
             description: 'Farmacia Unitas Norte - Cierres Diarios de Caja, Gastos y Usuarios',
             public: false,
             files: {
-              [GIST_FILENAME]: { content: JSON.stringify({ cierres, gastosFlujo, users: usersData }, null, 2) }
+              [GIST_FILENAME]: { content: JSON.stringify({ cierres, gastosFlujo, users: usersData, deletedCierres, deletedGastos }, null, 2) }
             }
           })
         });
@@ -3203,7 +3276,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v21';
+      const CACHE_NAME = 'unitas-cierre-v22';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
@@ -3253,3 +3326,4 @@
 </script>
 </body>
 </html>
+
