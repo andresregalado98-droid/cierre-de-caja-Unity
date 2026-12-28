@@ -791,6 +791,49 @@
 
   <!-- TAB 2: GASTOS Y FLUJO DE CAJA -->
   <div id="gastosTab" class="hidden">
+    <!-- GASTOS POR MONEDA (MES ACTUAL, INCLUYENDO GASTOS DE CADA CIERRE) -->
+    <div class="card" id="gfCurrencySummaryCard" style="margin-bottom: 16px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Gastos por Moneda (Mes Actual)</div>
+          <div class="card-subtitle" id="gfCurrencyMonthSub">Incluye egresos registrados y gastos en efectivo de cada cierre</div>
+        </div>
+        <span class="section-tag">Bs · COP · USD</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="currency-kpi">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="k-lbl">Bolívares (Bs)</div>
+            <span class="gf-badge gf-badge-success">Bs Pago Móvil / Efec.</span>
+          </div>
+          <div class="k-val" id="gfMonedaBsVal">0,00 Bs</div>
+          <div class="k-eq" id="gfMonedaBsEq">Equivalente: $0.00 USD · 0 operaciones</div>
+          <div class="k-sub" id="gfMonedaBsSub">Egresos: 0,00 Bs · En cierres: 0,00 Bs</div>
+        </div>
+
+        <div class="currency-kpi">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="k-lbl">Pesos (COP)</div>
+            <span class="gf-badge gf-badge-neutral">COP Pesos</span>
+          </div>
+          <div class="k-val" id="gfMonedaCopVal">0 COP</div>
+          <div class="k-eq" id="gfMonedaCopEq">Equivalente: $0.00 USD · 0 operaciones</div>
+          <div class="k-sub" id="gfMonedaCopSub">Egresos: 0 COP · En cierres: 0 COP</div>
+        </div>
+
+        <div class="currency-kpi highlight">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="k-lbl">Dólares (USD / $)</div>
+            <span class="gf-badge gf-badge-info">USD Efectivo / Zelle</span>
+          </div>
+          <div class="k-val" id="gfMonedaUsdVal">$ 0.00 USD</div>
+          <div class="k-eq" id="gfMonedaUsdEq">Equivalente: 0,00 Bs · 0 operaciones</div>
+          <div class="k-sub" id="gfMonedaUsdSub">Egresos: $ 0.00 · En cierres: $ 0.00</div>
+        </div>
+      </div>
+    </div>
+
     <div class="gf-kpi-grid">
       <div class="gf-kpi-card">
         <div class="gf-kpi-top">
@@ -803,7 +846,7 @@
       <div class="gf-kpi-card">
         <div class="gf-kpi-top">
           <span class="gf-kpi-label">Total Egresos / Gastos (Mes)</span>
-          <span class="gf-badge gf-badge-warning">Todos los rubros</span>
+          <span class="gf-badge gf-badge-warning">Egresos + Cierres</span>
         </div>
         <div id="gfKpiGastosUsd" class="gf-kpi-value">$0.00 USD</div>
         <div id="gfKpiGastosBs" class="gf-kpi-sub">0,00 Bs · 0 registros</div>
@@ -1599,6 +1642,77 @@
     return withTasa ? Number(withTasa.tasaDolares) : 48;
   }
 
+  function getCierreExpensesBreakdown(c) {
+    const bs = Number(c.gastosBs) || 0;
+    const cop = Number(c.gastosPesos) || 0;
+    const usd = Number(c.gastosDolares) || 0;
+    const tasaUsd = Number(c.tasaDolares) || gfGetLastTasaBs();
+    const tasaCop = Number(c.tasaPesos) || 0;
+
+    const eqCopBs = Number(c.eqGastosPesos) || (tasaCop > 0 ? cop / tasaCop : 0);
+    const eqUsdBs = Number(c.eqGastosDolares) || (usd * tasaUsd);
+
+    const bsUsd = tasaUsd > 0 ? bs / tasaUsd : 0;
+    const copUsd = tasaUsd > 0 ? eqCopBs / tasaUsd : 0;
+    const totalUsd = bsUsd + copUsd + usd;
+    const totalBs = bs + eqCopBs + eqUsdBs;
+
+    return { bs, cop, usd, bsUsd, copUsd, totalUsd, totalBs };
+  }
+
+  function getCombinedMonthExpenses(mesActual) {
+    const tasaBs = gfGetLastTasaBs();
+    const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesActual));
+    const cierresMes = cierres.filter((c) => c.fecha && c.fecha.startsWith(mesActual));
+
+    const acc = {
+      BS:  { reg: 0, cierre: 0, total: 0, usdEq: 0, regCount: 0, cierreCount: 0 },
+      COP: { reg: 0, cierre: 0, total: 0, usdEq: 0, regCount: 0, cierreCount: 0 },
+      USD: { reg: 0, cierre: 0, total: 0, usdEq: 0, regCount: 0, cierreCount: 0 }
+    };
+
+    gastosMes.forEach((g) => {
+      const m = ['BS', 'COP', 'USD'].includes(g.moneda) ? g.moneda : 'USD';
+      const orig = Number(g.montoOriginal) || 0;
+      const usd = Number(g.montoUsd) || 0;
+      acc[m].reg += orig;
+      acc[m].total += orig;
+      acc[m].usdEq += usd;
+      acc[m].regCount += 1;
+    });
+
+    cierresMes.forEach((c) => {
+      const exp = getCierreExpensesBreakdown(c);
+      if (exp.bs > 0) {
+        acc.BS.cierre += exp.bs;
+        acc.BS.total += exp.bs;
+        acc.BS.usdEq += exp.bsUsd;
+        acc.BS.cierreCount += 1;
+      }
+      if (exp.cop > 0) {
+        acc.COP.cierre += exp.cop;
+        acc.COP.total += exp.cop;
+        acc.COP.usdEq += exp.copUsd;
+        acc.COP.cierreCount += 1;
+      }
+      if (exp.usd > 0) {
+        acc.USD.cierre += exp.usd;
+        acc.USD.total += exp.usd;
+        acc.USD.usdEq += exp.usd;
+        acc.USD.cierreCount += 1;
+      }
+    });
+
+    const totalUsd = acc.BS.usdEq + acc.COP.usdEq + acc.USD.usdEq;
+    const totalBs = totalUsd * tasaBs;
+    const totalOps = gastosMes.length + cierresMes.reduce((n, c) => {
+      const exp = getCierreExpensesBreakdown(c);
+      return n + (exp.bs > 0 ? 1 : 0) + (exp.cop > 0 ? 1 : 0) + (exp.usd > 0 ? 1 : 0);
+    }, 0);
+
+    return { acc, totalUsd, totalBs, totalOps, gastosMesCount: gastosMes.length };
+  }
+
   function gfSelectMoneda(moneda) {
     gfSelectedMoneda = moneda;
     document.querySelectorAll('#gfMetodoSegmented button').forEach((b) => {
@@ -1714,10 +1828,29 @@
 
   function renderGastosFlujoAll() {
     if (!currentUser || currentUser.role !== 'supervisor') return;
+    renderGfCurrencySummary();
     renderGfKPIs();
     renderGfCategoryBars();
     renderGastosList();
     renderGfFlujoChart();
+  }
+
+  function renderGfCurrencySummary() {
+    const mesActual = new Date().toISOString().slice(0, 7);
+    const tasaBs = gfGetLastTasaBs();
+    const { acc } = getCombinedMonthExpenses(mesActual);
+
+    $('gfMonedaBsVal').textContent = fmtBs(acc.BS.total);
+    $('gfMonedaBsEq').textContent = `Equivalente: ${fmtUsd(acc.BS.usdEq)} USD · ${acc.BS.regCount + acc.BS.cierreCount} operaciones`;
+    $('gfMonedaBsSub').textContent = `Egresos: ${fmtBs(acc.BS.reg)} · En cierres: ${fmtBs(acc.BS.cierre)}`;
+
+    $('gfMonedaCopVal').textContent = fmtCop(acc.COP.total);
+    $('gfMonedaCopEq').textContent = `Equivalente: ${fmtUsd(acc.COP.usdEq)} USD · ${acc.COP.regCount + acc.COP.cierreCount} operaciones`;
+    $('gfMonedaCopSub').textContent = `Egresos: ${fmtCop(acc.COP.reg)} · En cierres: ${fmtCop(acc.COP.cierre)}`;
+
+    $('gfMonedaUsdVal').textContent = `${fmtUsd(acc.USD.total)} USD`;
+    $('gfMonedaUsdEq').textContent = `Equivalente: ${fmtBs(acc.USD.usdEq * tasaBs)} · ${acc.USD.regCount + acc.USD.cierreCount} operaciones`;
+    $('gfMonedaUsdSub').textContent = `Egresos: ${fmtUsd(acc.USD.reg)} · En cierres: ${fmtUsd(acc.USD.cierre)}`;
   }
 
   function renderGfKPIs() {
@@ -1729,19 +1862,22 @@
       .filter((c) => c.fecha && c.fecha.startsWith(mesActual))
       .reduce((acc, c) => acc + getCierreUsd(c), 0);
 
-    const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesActual));
-    const gastosMesUsd = gastosMes.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
-
+    const combinedMonth = getCombinedMonthExpenses(mesActual);
+    const gastosMesUsd = combinedMonth.totalUsd;
     const flujoNeto = ventasMesUsd - gastosMesUsd;
 
-    const gastosDia = gastosFlujo.filter((g) => g.fecha === todayISO);
-    const gastosDiaUsd = gastosDia.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
+    const gastosDiaReg = gastosFlujo.filter((g) => g.fecha === todayISO);
+    const gastosDiaRegUsd = gastosDiaReg.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
+    const gastosDiaCierresUsd = cierres
+      .filter((c) => c.fecha === todayISO)
+      .reduce((acc, c) => acc + getCierreExpensesBreakdown(c).totalUsd, 0);
+    const gastosDiaUsd = gastosDiaRegUsd + gastosDiaCierresUsd;
 
     $('gfKpiVentasUsd').textContent = `${fmtUsd(ventasMesUsd)} USD`;
     $('gfKpiVentasBs').textContent = `${fmtBs(ventasMesUsd * tasaBs)} · Tasa ${tasaBs} Bs/$`;
 
     $('gfKpiGastosUsd').textContent = `${fmtUsd(gastosMesUsd)} USD`;
-    $('gfKpiGastosBs').textContent = `${fmtBs(gastosMesUsd * tasaBs)} · ${gastosMes.length} registro(s)`;
+    $('gfKpiGastosBs').textContent = `${fmtBs(combinedMonth.totalBs)} · ${combinedMonth.totalOps} op(s)`;
 
     $('gfKpiFlujoUsd').textContent = `${fmtUsd(flujoNeto)} USD`;
     $('gfKpiFlujoBs').textContent = `${fmtBs(flujoNeto * tasaBs)}`;
@@ -1751,21 +1887,26 @@
 
     $('gfKpiDiaFecha').textContent = fmtDateDisplay(todayISO);
     $('gfKpiGastosDiaUsd').textContent = `${fmtUsd(gastosDiaUsd)} USD`;
-    $('gfKpiGastosDiaSub').textContent = `${gastosDia.length} operaciones registradas hoy`;
+    $('gfKpiGastosDiaSub').textContent = `Egresos: ${fmtUsd(gastosDiaRegUsd)} · Cierres: ${fmtUsd(gastosDiaCierresUsd)}`;
   }
 
   function renderGfCategoryBars() {
     const mesActual = new Date().toISOString().slice(0, 7);
     const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesActual));
-    const total = gastosMes.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
+    const cierresMesUsd = cierres
+      .filter((c) => c.fecha && c.fecha.startsWith(mesActual))
+      .reduce((acc, c) => acc + getCierreExpensesBreakdown(c).totalUsd, 0);
 
     const totals = {};
     GF_CATEGORIES.forEach((c) => { totals[c] = 0; });
     gastosMes.forEach((g) => {
       totals[g.categoria] = (totals[g.categoria] || 0) + Number(g.montoUsd || 0);
     });
+    totals['Operativos y Caja Chica'] = (totals['Operativos y Caja Chica'] || 0) + cierresMesUsd;
 
+    const total = Object.values(totals).reduce((a, b) => a + b, 0);
     const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+
     $('gfCategoryBars').innerHTML = sorted.map(([cat, val]) => {
       const pct = total > 0 ? Math.round((val / total) * 100) : 0;
       const color = (GF_CATEGORY_BADGES[cat] && GF_CATEGORY_BADGES[cat].color) || '#145338';
@@ -1850,7 +1991,11 @@
       return `${day}/${m}`;
     });
     const ventasArr = days.map((d) => cierres.filter((c) => c.fecha === d).reduce((a, c) => a + getCierreUsd(c), 0));
-    const gastosArr = days.map((d) => gastosFlujo.filter((g) => g.fecha === d).reduce((a, g) => a + Number(g.montoUsd || 0), 0));
+    const gastosArr = days.map((d) => {
+      const regUsd = gastosFlujo.filter((g) => g.fecha === d).reduce((a, g) => a + Number(g.montoUsd || 0), 0);
+      const cierreUsd = cierres.filter((c) => c.fecha === d).reduce((a, c) => a + getCierreExpensesBreakdown(c).totalUsd, 0);
+      return regUsd + cierreUsd;
+    });
     const netoArr = days.map((_, i) => Number((ventasArr[i] - gastosArr[i]).toFixed(2)));
 
     if (gfFlujoChartInstance) gfFlujoChartInstance.destroy();
@@ -2894,7 +3039,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v18';
+      const CACHE_NAME = 'unitas-cierre-v19';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
