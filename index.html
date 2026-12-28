@@ -252,6 +252,29 @@
       background: var(--primary);
       color: #fff;
     }
+    .shift-summary-banner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 780px) { .shift-summary-banner { grid-template-columns: 1fr; } }
+    .shift-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .shift-card.combined {
+      background: var(--primary-soft);
+      border-color: #bfe0cf;
+    }
+    .shift-card .s-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .shift-card.combined .s-lbl { color: var(--primary); }
+    .shift-card .s-val { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .shift-card.combined .s-val { color: var(--primary); }
+    .shift-card .s-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
     .currency-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -275,6 +298,50 @@
     .currency-kpi.highlight .k-val { color: var(--primary); }
     .currency-kpi .k-eq { font-size: 12.5px; font-weight: 700; color: var(--primary); margin-top: 2px; }
     .currency-kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+    .daily-breakdown-box {
+      margin-top: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .daily-breakdown-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .daily-breakdown-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .daily-row {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .daily-row:last-child { margin-bottom: 0; }
+    .turno-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .turno-dia { background: #fef3c7; color: #92400e; }
+    .turno-noche { background: #e0e7ff; color: #1e3a8a; }
 
     .charts-grid-3 {
       display: grid;
@@ -561,10 +628,17 @@
           <div class="card-title">Datos del Turno</div>
           <span class="section-tag" id="formModeTag">Nuevo Registro</span>
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="field">
             <label for="vendedorNombre">Nombre del Vendedor / Cajero *</label>
             <input type="text" id="vendedorNombre" required />
+          </div>
+          <div class="field">
+            <label for="turnoCierre">Turno *</label>
+            <select id="turnoCierre" required>
+              <option value="dia">Día</option>
+              <option value="noche">Noche</option>
+            </select>
           </div>
           <div class="field">
             <label for="fechaCierre">Fecha *</label>
@@ -825,13 +899,14 @@
     <div id="listaCierres"></div>
   </div>
 
-  <!-- TAB 3: REPORTES Y GRÁFICAS (CONSOLIDADO EN USD + COMPARATIVA POR MONEDA Y VENDEDOR) -->
+  <!-- TAB 3: REPORTES Y GRÁFICAS (VENTA DIARIA + DÍA/NOCHE + CONSOLIDADO USD) -->
   <div id="reportsTab" class="hidden">
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Reportes y Gráficas (Consolidado en USD)</div>
+        <div class="card-title">Reportes y Gráficas (Día, Noche y Consolidado USD)</div>
         <div class="period-switch" id="periodSwitch">
-          <button type="button" class="period-btn active" data-period="semanal">Semanal</button>
+          <button type="button" class="period-btn active" data-period="diaria">Diaria</button>
+          <button type="button" class="period-btn" data-period="semanal">Semanal</button>
           <button type="button" class="period-btn" data-period="mensual">Mensual</button>
           <button type="button" class="period-btn" data-period="trimestral">Trimestral</button>
           <button type="button" class="period-btn" data-period="anual">Anual</button>
@@ -841,10 +916,18 @@
       <div class="filter-toolbar">
         <div class="filter-controls">
           <div class="field" style="min-width:165px;">
-            <label for="repFechaRef">Fecha de referencia</label>
+            <label for="repFechaRef">Fecha (Venta diaria / referencia)</label>
             <input type="date" id="repFechaRef" />
           </div>
-          <div class="field" style="min-width:210px;">
+          <div class="field" style="min-width:165px;">
+            <label for="repTurno">Turno</label>
+            <select id="repTurno">
+              <option value="todos">Todos (Día + Noche)</option>
+              <option value="dia">Solo Día</option>
+              <option value="noche">Solo Noche</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:200px;">
             <label for="repVendedor">Vendedor</label>
             <select id="repVendedor">
               <option value="">Todos los vendedores</option>
@@ -854,7 +937,11 @@
         <button type="button" class="btn btn-outline btn-sm" id="btnExportReporteCsv">Exportar Reporte USD</button>
       </div>
 
+      <div id="shiftSummaryBanner" class="shift-summary-banner"></div>
+
       <div id="reportesKpis"></div>
+
+      <div id="dailyBreakdownSection" class="daily-breakdown-box"></div>
 
       <div class="charts-grid-3">
         <div class="chart-box">
@@ -875,7 +962,7 @@
         <div class="chart-box">
           <div class="chart-title">
             <span>Tendencia Consolidada (USD)</span>
-            <span class="section-tag" id="repTrendTag">Semanal</span>
+            <span class="section-tag" id="repTrendTag">Últimos 7d</span>
           </div>
           <svg class="chart-svg" id="chartTrendUsd" viewBox="0 0 360 220" preserveAspectRatio="none"></svg>
           <div class="chart-legend">
@@ -984,6 +1071,7 @@
   const GIST_FILENAME = 'unitas_caja_cierres.json';
 
   const PERIOD_LABELS = {
+    diaria: 'Venta Diaria',
     semanal: 'Semanal (7d)',
     mensual: 'Mensual',
     trimestral: 'Trimestral',
@@ -1019,6 +1107,21 @@
       .replace(/"/g, '&quot;');
   }
 
+  function normalizeTurno(val) {
+    const v = String(val || '').toLowerCase().trim();
+    if (v === 'noche' || v === 'night') return 'noche';
+    return 'dia';
+  }
+
+  function turnoLabel(val) {
+    return normalizeTurno(val) === 'noche' ? 'Noche' : 'Día';
+  }
+
+  function turnoBadgeHtml(val) {
+    const t = normalizeTurno(val);
+    return `<span class="turno-badge ${t === 'noche' ? 'turno-noche' : 'turno-dia'}">Turno: ${turnoLabel(t)}</span>`;
+  }
+
   let cierres = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let usersData = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || cloneDefaultUsers();
   if (!Array.isArray(usersData.supervisors) || usersData.supervisors.length !== 3) {
@@ -1030,7 +1133,7 @@
   let cloudCfg = JSON.parse(localStorage.getItem(CLOUD_KEY) || '{"token":"","gistId":""}');
   let currentUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
   let deferredInstallPrompt = null;
-  let activePeriod = 'semanal';
+  let activePeriod = 'diaria';
   let activeCurrencyFilter = 'all'; // 'all' | 'bs' | 'cop' | 'usd'
 
   const $ = (id) => document.getElementById(id);
@@ -1327,6 +1430,7 @@
     const calc = calcularTodo();
     const isSup = currentUser.role === 'supervisor';
     const editId = isSup ? $('editId').value : '';
+    const turno = normalizeTurno($('turnoCierre').value);
 
     if (!isSup) {
       calc.montoSistema = null;
@@ -1337,6 +1441,7 @@
     const record = {
       id: editId || ('cierre_' + Date.now()),
       nombre: isSup ? $('vendedorNombre').value.trim() : currentUser.name,
+      turno,
       fecha: $('fechaCierre').value,
       updatedAt: new Date().toISOString(),
       auditadoPor: isSup ? currentUser.name : null,
@@ -1360,12 +1465,13 @@
     if (cloudCfg.token && cloudCfg.gistId) {
       await pushToGist();
     }
-    showToast(isSup ? 'Cierre guardado y actualizado correctamente.' : '¡Cierre enviado! Queda pendiente de revisión por el supervisor.');
+    showToast(isSup ? `Cierre (Turno ${turnoLabel(turno)}) guardado.` : `¡Cierre de turno ${turnoLabel(turno)} enviado!`);
   });
 
   function resetForm() {
     $('cierreForm').reset();
     $('editId').value = '';
+    $('turnoCierre').value = 'dia';
     $('formModeTag').textContent = 'Nuevo Registro';
     $('btnGuardarCierreSup').textContent = 'Guardar / Auditar Cierre';
     setToday();
@@ -1414,7 +1520,11 @@
       return `
         <div class="history-item">
           <div>
-            <div style="font-weight:700;font-size:15px;">${escapeHtml(c.nombre)} <span style="font-weight:400;color:var(--muted);font-size:13px;">· ${escapeHtml(c.fecha)}</span></div>
+            <div style="font-weight:700;font-size:15px;">
+              ${escapeHtml(c.nombre)}
+              ${turnoBadgeHtml(c.turno)}
+              <span style="font-weight:400;color:var(--muted);font-size:13px;">· ${escapeHtml(c.fecha)}</span>
+            </div>
             <div style="font-size:13px;margin-top:4px;">
               Efectivo: <strong>${fmtBs(c.totalEfectivoRecibido)}</strong> (Gastos: ${fmtBs(c.totalGastosBs || 0)}) · Punto: <strong>${fmtBs(c.totalCierrePunto)}</strong>
             </div>
@@ -1439,6 +1549,7 @@
 
     $('editId').value = c.id;
     $('vendedorNombre').value = c.nombre;
+    $('turnoCierre').value = normalizeTurno(c.turno);
     $('fechaCierre').value = c.fecha;
     $('bsEfectivo').value = c.bsEfectivo || '';
     $('pmCantidad').value = c.pmCant || '';
@@ -1485,11 +1596,16 @@
     $(id).addEventListener('change', renderHistorial);
   });
 
-  // --- REPORTES Y GRÁFICAS (CONSOLIDADO EN USD + COMPARATIVA EN SU MONEDA) ---
+  // --- REPORTES Y GRÁFICAS (VENTA DIARIA + DÍA/NOCHE + CONSOLIDADO USD) ---
   function getPeriodRange(fechaIso, period) {
     const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
     const [y, m, d] = clean.split('-').map(Number);
 
+    if (period === 'diaria') {
+      const start = new Date(y, m - 1, d, 0, 0, 0, 0);
+      const end = new Date(y, m - 1, d, 23, 59, 59, 999);
+      return { start, end, label: `Día: ${clean}` };
+    }
     if (period === 'mensual') {
       const start = new Date(y, m - 1, 1, 0, 0, 0, 0);
       const end = new Date(y, m, 0, 23, 59, 59, 999);
@@ -1511,14 +1627,24 @@
     return { start, end, label: `${start.toISOString().slice(0, 10)} → ${end.toISOString().slice(0, 10)}` };
   }
 
-  function calcularMetricasRango(start, end, lista, vendedorFiltro) {
+  function getCierreUsd(c) {
+    const tasaUsd = Number(c.tasaDolares) || Number(c.tasaZelle) || Number(c.tasaBinance) || 0;
+    return (Number(c.totalGeneralUsd) > 0)
+      ? Number(c.totalGeneralUsd)
+      : (tasaUsd > 0 ? ((Number(c.totalGeneralBs) || 0) / tasaUsd) : 0);
+  }
+
+  function calcularMetricasRango(start, end, lista, vendedorFiltro, turnoFiltro = 'todos') {
     const acc = {
       count: 0,
+      diaUsd: 0, diaBs: 0, diaCount: 0,
+      nocheUsd: 0, nocheBs: 0, nocheCount: 0,
       bsTotal: 0, bsEfectivo: 0, pmMonto: 0, pmCant: 0, puntoBs: 0, gastosBs: 0, bsEqUsd: 0,
       copTotal: 0, copEfectivo: 0, bancolombiaCop: 0, gastosCop: 0, copEqUsd: 0,
       usdTotal: 0, usdEfectivo: 0, zelleUsd: 0, binanceUsd: 0, gastosUsd: 0,
       totalConsolidadoUsd: 0, totalConsolidadoBs: 0,
-      porVendedor: new Map()
+      porVendedor: new Map(),
+      cierresIncluidos: []
     };
 
     lista.forEach((c) => {
@@ -1528,7 +1654,25 @@
       const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
       if (dt < start || dt > end) return;
 
+      const turno = normalizeTurno(c.turno);
+      const cierreUsd = getCierreUsd(c);
+      const cierreBs = Number(c.totalGeneralBs) || 0;
+
+      // Acumulados por turno dentro del rango (para banners Día / Noche / Suma)
+      if (turno === 'noche') {
+        acc.nocheUsd += cierreUsd;
+        acc.nocheBs += cierreBs;
+        acc.nocheCount += 1;
+      } else {
+        acc.diaUsd += cierreUsd;
+        acc.diaBs += cierreBs;
+        acc.diaCount += 1;
+      }
+
+      if (turnoFiltro !== 'todos' && turno !== turnoFiltro) return;
+
       acc.count += 1;
+      acc.cierresIncluidos.push(c);
       const tasaUsd = Number(c.tasaDolares) || Number(c.tasaZelle) || Number(c.tasaBinance) || 0;
 
       const bsEf = Number(c.bsEfectivo) || 0;
@@ -1570,12 +1714,8 @@
       acc.gastosUsd += gUsd;
       acc.usdTotal += usdSum;
 
-      const cierreUsd = (Number(c.totalGeneralUsd) > 0)
-        ? Number(c.totalGeneralUsd)
-        : (tasaUsd > 0 ? ((Number(c.totalGeneralBs) || 0) / tasaUsd) : 0);
-
       acc.totalConsolidadoUsd += cierreUsd;
-      acc.totalConsolidadoBs += Number(c.totalGeneralBs) || 0;
+      acc.totalConsolidadoBs += cierreBs;
 
       const vName = c.nombre || 'Sin nombre';
       acc.porVendedor.set(vName, (acc.porVendedor.get(vName) || 0) + cierreUsd);
@@ -1609,7 +1749,126 @@
     return fmtBs(val);
   }
 
-  function renderCurrencyUsdChart(fechaIso, vendedorFiltro) {
+  function renderShiftBanner(metrics, period) {
+    const sumaUsd = metrics.diaUsd + metrics.nocheUsd;
+    const sumaBs = metrics.diaBs + metrics.nocheBs;
+    const tituloSuma = period === 'diaria' ? 'Venta Diaria (Día + Noche)' : `Total ${PERIOD_LABELS[period]} (Día + Noche)`;
+
+    $('shiftSummaryBanner').innerHTML = `
+      <div class="shift-card">
+        <div class="s-lbl">Turno Día</div>
+        <div class="s-val">${fmtUsd(metrics.diaUsd)}</div>
+        <div class="s-sub">${fmtBs(metrics.diaBs)} · ${metrics.diaCount} cierre(s)</div>
+      </div>
+      <div class="shift-card">
+        <div class="s-lbl">Turno Noche</div>
+        <div class="s-val">${fmtUsd(metrics.nocheUsd)}</div>
+        <div class="s-sub">${fmtBs(metrics.nocheBs)} · ${metrics.nocheCount} cierre(s)</div>
+      </div>
+      <div class="shift-card combined">
+        <div class="s-lbl">${escapeHtml(tituloSuma)}</div>
+        <div class="s-val">${fmtUsd(sumaUsd)}</div>
+        <div class="s-sub">${fmtBs(sumaBs)} · ${metrics.diaCount + metrics.nocheCount} cierre(s)</div>
+      </div>
+    `;
+  }
+
+  function renderDailyBreakdown(fechaIso, metrics, turnoFiltro) {
+    const box = $('dailyBreakdownSection');
+    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const vendedorFiltro = $('repVendedor').value;
+
+    if (activePeriod !== 'diaria') {
+      const byDay = new Map();
+      const { start, end } = getPeriodRange(clean, activePeriod);
+      cierres.forEach((c) => {
+        if (vendedorFiltro && c.nombre !== vendedorFiltro) return;
+        const parts = (c.fecha || '').slice(0, 10).split('-').map(Number);
+        if (parts.length !== 3) return;
+        const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+        if (dt < start || dt > end) return;
+        const turno = normalizeTurno(c.turno);
+        if (turnoFiltro !== 'todos' && turno !== turnoFiltro) return;
+
+        const key = c.fecha.slice(0, 10);
+        const prev = byDay.get(key) || { fecha: key, count: 0, bs: 0, usd: 0, diaUsd: 0, nocheUsd: 0 };
+        const cierreUsd = getCierreUsd(c);
+        prev.count += 1;
+        prev.bs += Number(c.totalGeneralBs) || 0;
+        prev.usd += cierreUsd;
+        if (turno === 'noche') prev.nocheUsd += cierreUsd;
+        else prev.diaUsd += cierreUsd;
+        byDay.set(key, prev);
+      });
+
+      const days = Array.from(byDay.values()).sort((a, b) => b.fecha.localeCompare(a.fecha));
+      box.innerHTML = `
+        <div class="daily-breakdown-head">
+          <div class="daily-breakdown-title">Resumen por Día en el Periodo (${days.length} día(s) con venta)</div>
+          <span class="section-tag">Día + Noche</span>
+        </div>
+        ${days.length ? days.map((d) => `
+          <div class="daily-row">
+            <div>
+              <strong>${escapeHtml(d.fecha)}</strong>
+              <span style="font-size:12px;color:var(--muted);margin-left:8px;">
+                Día: ${fmtUsd(d.diaUsd)} · Noche: ${fmtUsd(d.nocheUsd)} (${d.count} cierre(s))
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong style="color:var(--primary);">${fmtUsd(d.usd)}</strong>
+              <span style="font-size:12.5px;color:var(--muted);">${fmtBs(d.bs)}</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="verVentaDia('${escapeHtml(d.fecha)}')">Ver día</button>
+            </div>
+          </div>
+        `).join('') : `<p style="font-size:12.5px;color:var(--muted);">No hay días con ventas registradas en este periodo.</p>`}
+      `;
+      return;
+    }
+
+    const items = [...metrics.cierresIncluidos].sort((a, b) => normalizeTurno(a.turno).localeCompare(normalizeTurno(b.turno)));
+    const sumaDiaNocheUsd = metrics.diaUsd + metrics.nocheUsd;
+
+    box.innerHTML = `
+      <div class="daily-breakdown-head">
+        <div class="daily-breakdown-title">Venta del Día · ${escapeHtml(clean)} (${items.length} cierre(s))</div>
+        <span class="section-tag">Suma Día + Noche: ${fmtUsd(sumaDiaNocheUsd)}</span>
+      </div>
+      ${items.length ? items.map((c) => {
+        const isVerif = c.estadoVerificacion === 'Verificado';
+        const cierreUsd = getCierreUsd(c);
+        return `
+          <div class="daily-row">
+            <div>
+              <strong>${escapeHtml(c.nombre)}</strong>
+              ${turnoBadgeHtml(c.turno)}
+              <span class="status-pill ${isVerif ? 'status-verificado' : 'status-noverificado'}" style="margin-left:6px;">${escapeHtml(c.estadoVerificacion)}</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                Efectivo: ${fmtBs(c.totalEfectivoRecibido)} · Punto: ${fmtBs(c.totalCierrePunto)}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong style="color:var(--primary);">${fmtUsd(cierreUsd)}</strong>
+              <span style="font-size:12.5px;color:var(--muted);">${fmtBs(c.totalGeneralBs)}</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="cargarParaEditar('${escapeHtml(c.id)}')">Auditar</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p style="font-size:12.5px;color:var(--muted);">No hay cierres registrados para el ${escapeHtml(clean)}.</p>`}
+    `;
+  }
+
+  window.verVentaDia = function(fechaIso) {
+    $('repFechaRef').value = fechaIso;
+    $('repTurno').value = 'todos';
+    activePeriod = 'diaria';
+    document.querySelectorAll('#periodSwitch .period-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.period === 'diaria');
+    });
+    renderReportes();
+  };
+
+  function renderCurrencyUsdChart(fechaIso, vendedorFiltro, turnoFiltro) {
     const svg = $('chartCurrencyUsd');
     const titleEl = $('currencyChartTitle');
     const infoEl = $('currencyBarInfo');
@@ -1625,9 +1884,9 @@
     const yEnd = new Date(y, 11, 31, 23, 59, 59, 999);
 
     const series = [
-      { label: 'Semana', data: calcularMetricasRango(wStart, wEnd, cierres, vendedorFiltro) },
-      { label: 'Trimestre', data: calcularMetricasRango(qStart, qEnd, cierres, vendedorFiltro) },
-      { label: 'Anual', data: calcularMetricasRango(yStart, yEnd, cierres, vendedorFiltro) }
+      { label: 'Semana', data: calcularMetricasRango(wStart, wEnd, cierres, vendedorFiltro, turnoFiltro) },
+      { label: 'Trimestre', data: calcularMetricasRango(qStart, qEnd, cierres, vendedorFiltro, turnoFiltro) },
+      { label: 'Anual', data: calcularMetricasRango(yStart, yEnd, cierres, vendedorFiltro, turnoFiltro) }
     ];
 
     const currMeta = {
@@ -1706,14 +1965,24 @@
         b.classList.toggle('active', b.dataset.curr === activeCurrencyFilter);
       });
       const fechaRef = $('repFechaRef').value || new Date().toISOString().slice(0, 10);
-      renderCurrencyUsdChart(fechaRef, $('repVendedor').value);
+      renderCurrencyUsdChart(fechaRef, $('repVendedor').value, $('repTurno').value);
     });
   });
 
-  function renderTrendUsdChart(fechaIso, period, vendedorFiltro) {
+  function renderTrendUsdChart(fechaIso, period, vendedorFiltro, turnoFiltro) {
     const svg = $('chartTrendUsd');
-    $('repTrendTag').textContent = PERIOD_LABELS[period];
-    const { start, end, label } = getPeriodRange(fechaIso, period);
+    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const [y, m, d] = clean.split('-').map(Number);
+
+    const trendPeriod = period === 'diaria' ? 'semanal' : period;
+    $('repTrendTag').textContent = period === 'diaria' ? 'Últimos 7d' : PERIOD_LABELS[period];
+    const { start, end, label } = period === 'diaria'
+      ? {
+          start: new Date(y, m - 1, d - 6, 0, 0, 0, 0),
+          end: new Date(y, m - 1, d, 23, 59, 59, 999),
+          label: `Últimos 7 días hasta ${clean}`
+        }
+      : getPeriodRange(clean, trendPeriod);
 
     const byDay = new Map();
     cierres.forEach((c) => {
@@ -1722,10 +1991,9 @@
       if (parts.length !== 3) return;
       const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
       if (dt >= start && dt <= end) {
-        const tasaUsd = Number(c.tasaDolares) || Number(c.tasaZelle) || Number(c.tasaBinance) || 0;
-        const cierreUsd = (Number(c.totalGeneralUsd) > 0)
-          ? Number(c.totalGeneralUsd)
-          : (tasaUsd > 0 ? ((Number(c.totalGeneralBs) || 0) / tasaUsd) : 0);
+        const turno = normalizeTurno(c.turno);
+        if (turnoFiltro !== 'todos' && turno !== turnoFiltro) return;
+        const cierreUsd = getCierreUsd(c);
         const key = c.fecha.slice(0, 10);
         byDay.set(key, (byDay.get(key) || 0) + cierreUsd);
       }
@@ -1765,7 +2033,8 @@
     parts.push(`<polyline fill="none" stroke="#145338" stroke-width="2.5" points="${linePts}" />`);
 
     coords.forEach((c, idx) => {
-      parts.push(`<circle cx="${c.x}" cy="${c.y}" r="4" fill="#145338"><title>${escapeHtml(c.dateStr)}: ${fmtUsd(c.val)}</title></circle>`);
+      const isSelectedDay = period === 'diaria' && c.dateStr === clean;
+      parts.push(`<circle cx="${c.x}" cy="${c.y}" r="${isSelectedDay ? 6 : 4}" fill="${isSelectedDay ? '#0f3f2a' : '#145338'}" stroke="${isSelectedDay ? '#bfe0cf' : 'none'}" stroke-width="2"><title>${escapeHtml(c.dateStr)}: ${fmtUsd(c.val)}</title></circle>`);
       if (idx === 0 || idx === coords.length - 1 || coords.length <= 5 || idx % Math.ceil(coords.length / 4) === 0) {
         parts.push(`<text x="${c.x}" y="${height - 10}" text-anchor="middle" font-size="10" fill="#5c6e65">${escapeHtml(c.dateStr.slice(5))}</text>`);
       }
@@ -1809,12 +2078,17 @@
 
     const fechaRef = $('repFechaRef').value || new Date().toISOString().slice(0, 10);
     const vendedorFiltro = $('repVendedor').value;
+    const turnoFiltro = $('repTurno').value || 'todos';
     const { start, end, label } = getPeriodRange(fechaRef, activePeriod);
-    const m = calcularMetricasRango(start, end, cierres, vendedorFiltro);
+    const m = calcularMetricasRango(start, end, cierres, vendedorFiltro, turnoFiltro);
+
+    renderShiftBanner(m, activePeriod);
+
+    const turnoText = turnoFiltro === 'todos' ? 'Día + Noche' : `Turno ${turnoLabel(turnoFiltro)}`;
 
     $('reportesKpis').innerHTML = `
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-        <strong>${escapeHtml(PERIOD_LABELS[activePeriod])}</strong> · ${escapeHtml(label)} · ${vendedorFiltro ? `Vendedor: <strong>${escapeHtml(vendedorFiltro)}</strong>` : 'Todos los vendedores'} · <strong>${m.count}</strong> cierre(s)
+        <strong>${escapeHtml(PERIOD_LABELS[activePeriod])}</strong> · ${escapeHtml(label)} · <strong>${escapeHtml(turnoText)}</strong> · ${vendedorFiltro ? `Vendedor: <strong>${escapeHtml(vendedorFiltro)}</strong>` : 'Todos los vendedores'} · <strong>${m.count}</strong> cierre(s)
       </div>
       <div class="currency-kpi-grid">
         <div class="currency-kpi">
@@ -1844,8 +2118,9 @@
       </div>
     `;
 
-    renderCurrencyUsdChart(fechaRef, vendedorFiltro);
-    renderTrendUsdChart(fechaRef, activePeriod, vendedorFiltro);
+    renderDailyBreakdown(fechaRef, m, turnoFiltro);
+    renderCurrencyUsdChart(fechaRef, vendedorFiltro, turnoFiltro);
+    renderTrendUsdChart(fechaRef, activePeriod, vendedorFiltro, turnoFiltro);
     renderVendorsUsdChart(m);
   }
 
@@ -1861,24 +2136,29 @@
 
   $('repFechaRef').addEventListener('change', renderReportes);
   $('repVendedor').addEventListener('change', renderReportes);
+  $('repTurno').addEventListener('change', renderReportes);
 
   $('btnExportReporteCsv').addEventListener('click', () => {
     if (!currentUser || currentUser.role !== 'supervisor') return;
     const fechaRef = $('repFechaRef').value || new Date().toISOString().slice(0, 10);
     const vendedorFiltro = $('repVendedor').value;
+    const turnoFiltro = $('repTurno').value || 'todos';
     const { start, end } = getPeriodRange(fechaRef, activePeriod);
-    const m = calcularMetricasRango(start, end, cierres, vendedorFiltro);
+    const m = calcularMetricasRango(start, end, cierres, vendedorFiltro, turnoFiltro);
 
     const rows = [
-      ['Periodo', 'Vendedor', 'Cierres', 'Bs Total', 'Bs Eq USD', 'COP Total', 'COP Eq USD', 'USD Total', 'Consolidado USD'],
+      ['Periodo', 'Fecha Ref', 'Turno Filtro', 'Vendedor', 'Cierres', 'Turno Dia USD', 'Turno Noche USD', 'Suma Dia+Noche USD', 'Bs Total', 'COP Total', 'USD Total', 'Consolidado USD'],
       [
         PERIOD_LABELS[activePeriod],
+        fechaRef,
+        turnoFiltro,
         vendedorFiltro || 'Todos',
         m.count,
+        m.diaUsd.toFixed(2),
+        m.nocheUsd.toFixed(2),
+        (m.diaUsd + m.nocheUsd).toFixed(2),
         m.bsTotal.toFixed(2),
-        m.bsEqUsd.toFixed(2),
         m.copTotal.toFixed(2),
-        m.copEqUsd.toFixed(2),
         m.usdTotal.toFixed(2),
         m.totalConsolidadoUsd.toFixed(2)
       ]
@@ -1887,7 +2167,7 @@
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `reporte_usd_${activePeriod}_${fechaRef}.csv`;
+    a.download = `reporte_usd_${activePeriod}_${turnoFiltro}_${fechaRef}.csv`;
     a.click();
   });
 
@@ -1985,7 +2265,7 @@
     if (!currentUser || currentUser.role !== 'supervisor') return;
     if (cierres.length === 0) return showToast('No hay datos para exportar.', true);
     const headers = [
-      'Fecha','Vendedor','Bs Efectivo','Cant Pago Movil','Monto Pago Movil',
+      'Fecha','Turno','Vendedor','Bs Efectivo','Cant Pago Movil','Monto Pago Movil',
       'Tasa Pesos','Pesos COP','Equiv Pesos Bs','Bancolombia COP','Equiv Bancolombia Bs',
       'Tasa USD','Dolares USD','Equiv USD Bs','Zelle USD','Equiv Zelle Bs','Binance USDT','Equiv Binance Bs',
       'Gastos Bs','Gastos Pesos COP','Gastos Dolares USD','Total Gastos Bs','Detalle Gasto',
@@ -1995,7 +2275,7 @@
     ];
     const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = cierres.map((c) => [
-      c.fecha, csvCell(c.nombre), c.bsEfectivo, c.pmCant, c.pmMonto,
+      c.fecha, turnoLabel(c.turno), csvCell(c.nombre), c.bsEfectivo, c.pmCant, c.pmMonto,
       c.tasaPesos, c.montoPesos, (c.eqPesos || 0).toFixed(2), c.montoBancolombia, (c.eqBancolombia || 0).toFixed(2),
       c.tasaDolares, c.montoDolares, (c.eqDolares || 0).toFixed(2), c.montoZelle, (c.eqZelle || 0).toFixed(2), c.montoBinance, (c.eqBinance || 0).toFixed(2),
       c.gastosBs || 0, c.gastosPesos || 0, c.gastosDolares || 0, (c.totalGastosBs || 0).toFixed(2), csvCell(c.gastosDetalle || ''),
@@ -2186,7 +2466,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v15';
+      const CACHE_NAME = 'unitas-cierre-v17';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
