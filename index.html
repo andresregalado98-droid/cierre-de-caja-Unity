@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Caja Unitas" />
   <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f5;
@@ -28,6 +29,10 @@
       --warning-soft: #fffbeb;
       --info: #1d4ed8;
       --info-soft: #eff6ff;
+      --success: #027a48;
+      --success-soft: #ecfdf3;
+      --purple: #6941c6;
+      --purple-soft: #f4f3ff;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(22, 36, 29, 0.05);
     }
@@ -92,7 +97,7 @@
     .dot.err { background: #dc2626; }
 
     /* Layout */
-    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px; }
 
     /* Login Screen */
     .login-wrap {
@@ -118,8 +123,8 @@
       border: 1px solid var(--border); flex-wrap: wrap;
     }
     .tab-btn {
-      flex: 1; min-width: 160px; padding: 10px 14px; border: none; border-radius: 9px;
-      background: transparent; color: var(--muted); font-weight: 600; font-size: 13.5px;
+      flex: 1; min-width: 140px; padding: 10px 12px; border: none; border-radius: 9px;
+      background: transparent; color: var(--muted); font-weight: 600; font-size: 13px;
       cursor: pointer; transition: .15s;
     }
     .tab-btn.active { background: var(--primary); color: #fff; }
@@ -139,6 +144,7 @@
       gap: 8px; flex-wrap: wrap;
     }
     .card-title { font-size: 15px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .card-subtitle { font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
     .section-tag {
       font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
       padding: 3px 8px; border-radius: 6px; background: var(--primary-soft); color: var(--primary);
@@ -215,60 +221,28 @@
 
     /* Reportes y Gráficas */
     .filter-toolbar {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      margin-bottom: 14px;
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      justify-content: space-between; margin-bottom: 14px;
     }
-    .filter-controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .filter-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .period-switch {
-      display: inline-flex;
-      gap: 4px;
-      background: #e6f2ec;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid #bfe0cf;
-      flex-wrap: wrap;
+      display: inline-flex; gap: 4px; background: #e6f2ec; padding: 4px;
+      border-radius: 10px; border: 1px solid #bfe0cf; flex-wrap: wrap;
     }
     .period-btn {
-      padding: 6px 12px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--primary);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .15s;
+      padding: 6px 12px; border: none; border-radius: 7px; background: transparent;
+      color: var(--primary); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .15s;
     }
-    .period-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
+    .period-btn.active { background: var(--primary); color: #fff; }
     .shift-summary-banner {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
     }
     @media (max-width: 780px) { .shift-summary-banner { grid-template-columns: 1fr; } }
     .shift-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
     }
-    .shift-card.combined {
-      background: var(--primary-soft);
-      border-color: #bfe0cf;
-    }
+    .shift-card.combined { background: var(--primary-soft); border-color: #bfe0cf; }
     .shift-card .s-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
     .shift-card.combined .s-lbl { color: var(--primary); }
     .shift-card .s-val { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 2px; }
@@ -276,23 +250,14 @@
     .shift-card .s-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
     .currency-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 10px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px;
     }
     @media (max-width: 900px) { .currency-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 480px) { .currency-kpi-grid { grid-template-columns: 1fr; } }
     .currency-kpi {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 13px;
     }
-    .currency-kpi.highlight {
-      border-color: var(--primary);
-      background: #f4faf7;
-    }
+    .currency-kpi.highlight { border-color: var(--primary); background: #f4faf7; }
     .currency-kpi .k-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
     .currency-kpi .k-val { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 3px; }
     .currency-kpi.highlight .k-val { color: var(--primary); }
@@ -300,185 +265,141 @@
     .currency-kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
 
     .daily-breakdown-box {
-      margin-top: 14px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      margin-top: 14px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
     }
     .daily-breakdown-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
     }
-    .daily-breakdown-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--primary);
-    }
+    .daily-breakdown-title { font-size: 13.5px; font-weight: 700; color: var(--primary); }
     .daily-row {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
     .daily-row:last-child { margin-bottom: 0; }
     .turno-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-left: 6px;
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; margin-left: 6px;
     }
     .turno-dia { background: #fef3c7; color: #92400e; }
     .turno-noche { background: #e0e7ff; color: #1e3a8a; }
 
     .charts-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px;
     }
     @media (max-width: 980px) { .charts-grid-3 { grid-template-columns: 1fr; } }
     .chart-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column;
     }
     .chart-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
     }
-    .chart-legend-btns {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .chart-legend-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .legend-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .15s;
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; transition: .15s;
     }
-    .legend-btn.active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-    .chart-legend {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-    .legend-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
-    svg.chart-svg {
-      width: 100%;
-      height: 220px;
-      display: block;
-      overflow: visible;
-    }
-    .chart-bar-item {
-      cursor: pointer;
-      transition: opacity .15s, stroke-width .15s;
-    }
-    .chart-bar-item:hover {
-      opacity: 0.85;
-    }
-    .chart-bar-item.selected {
-      stroke: #0f3f2a;
-      stroke-width: 2px;
-    }
+    .legend-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .chart-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    svg.chart-svg { width: 100%; height: 220px; display: block; overflow: visible; }
+    .chart-bar-item { cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+    .chart-bar-item:hover { opacity: 0.85; }
+    .chart-bar-item.selected { stroke: #0f3f2a; stroke-width: 2px; }
     .chart-selected-info {
-      margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: var(--primary-soft);
-      border: 1px solid #bfe0cf;
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      min-height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: var(--primary-soft);
+      border: 1px solid #bfe0cf; color: var(--primary); font-size: 12px; font-weight: 700;
+      text-align: center; min-height: 32px; display: flex; align-items: center; justify-content: center;
     }
-    .vendor-bars-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 4px;
-    }
-    .vendor-bar-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .vendor-bar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .vendor-bars-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .vendor-bar-item { display: flex; flex-direction: column; gap: 4px; }
+    .vendor-bar-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
     .vendor-bar-track {
-      width: 100%;
-      height: 26px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      overflow: hidden;
+      width: 100%; height: 26px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 7px; overflow: hidden;
     }
     .vendor-bar-fill {
-      height: 100%;
-      background: var(--primary);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      padding: 0 10px;
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      min-width: fit-content;
-      transition: width .25s ease;
+      height: 100%; background: var(--primary); border-radius: 6px;
+      display: flex; align-items: center; padding: 0 10px; color: #fff;
+      font-size: 11.5px; font-weight: 700; min-width: fit-content; transition: width .25s ease;
+    }
+
+    /* ================= ESTILOS MÓDULO GASTOS Y FLUJO DE CAJA ================= */
+    .gf-kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    .gf-kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 16px; box-shadow: var(--shadow);
+    }
+    .gf-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .gf-kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .gf-kpi-value { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .gf-kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .gf-badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .gf-badge-success { background: var(--success-soft); color: var(--success); }
+    .gf-badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .gf-badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .gf-badge-info { background: var(--info-soft); color: var(--info); }
+    .gf-badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .gf-badge-neutral { background: #f2f4f7; color: #344054; }
+
+    .gf-grid-2 {
+      display: grid; grid-template-columns: 1fr 1.12fr; gap: 16px; margin-bottom: 16px;
+    }
+    .gf-segmented {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #eef2f0; padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .gf-segmented button {
+      border: none; background: transparent; padding: 8px 8px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; transition: .15s;
+    }
+    .gf-segmented button.active { background: var(--primary); color: #fff; box-shadow: var(--shadow); }
+    .gf-cat-bar-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .gf-cat-bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .gf-cat-bar-name { font-weight: 600; color: var(--text); }
+    .gf-cat-bar-val { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .gf-cat-bar-track { height: 9px; background: #eaecf0; border-radius: 999px; overflow: hidden; }
+    .gf-cat-bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width .3s ease; }
+    .gf-chart-box { position: relative; height: 220px; width: 100%; }
+
+    .gf-filter-bar {
+      display: grid; grid-template-columns: 160px 230px 1fr auto; gap: 10px;
+      align-items: end; margin-bottom: 14px;
+    }
+    .gf-expense-list { display: flex; flex-direction: column; gap: 10px; }
+    .gf-expense-row {
+      display: grid; grid-template-columns: 145px 1fr 95px 125px 135px 95px auto;
+      gap: 10px; align-items: center; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+      transition: border-color .15s;
+    }
+    .gf-expense-row:hover { border-color: #bfe0cf; }
+    .gf-expense-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .gf-expense-desc { font-size: 12px; color: var(--muted); }
+    .gf-expense-amount { text-align: right; font-variant-numeric: tabular-nums; }
+    .gf-expense-amount-usd { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .gf-expense-amount-sub { font-size: 11px; color: var(--muted); }
+    .gf-expense-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    @media (max-width: 1024px) {
+      .gf-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gf-grid-2 { grid-template-columns: 1fr; }
+      .gf-filter-bar { grid-template-columns: 1fr 1fr; }
+      .gf-expense-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .gf-expense-amount { text-align: left; }
+      .gf-expense-actions { justify-content: flex-start; grid-column: span 2; }
+    }
+    @media (max-width: 640px) {
+      .gf-kpi-grid, .gf-filter-bar { grid-template-columns: 1fr; }
     }
 
     /* Buttons */
@@ -503,9 +424,7 @@
       margin-bottom: 10px; background: #fff;
       display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .status-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-    }
+    .status-pill { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .status-verificado { background: var(--primary-soft); color: var(--primary); }
     .status-noverificado { background: var(--warning-soft); color: var(--warning); }
 
@@ -603,7 +522,7 @@
 
     <div id="loginError" class="alert-msg err hidden"></div>
     <p style="font-size:11.5px; color:var(--muted); margin-top:14px; text-align:center;">
-      Los vendedores solo pueden cargar su cierre diario. Auditoría, Reportes y Gráficas son exclusivos para los 3 supervisores.
+      Los vendedores solo pueden cargar su cierre diario. Auditoría, Gastos/Flujo de Caja, Reportes y Gráficas son exclusivos para los 3 supervisores.
     </p>
   </div>
 </div>
@@ -613,6 +532,7 @@
   <!-- Barra de pestañas: SOLO VISIBLE PARA SUPERVISORES -->
   <div class="tabs hidden" id="supervisorTabs">
     <button class="tab-btn active" data-tab="formTab" type="button">Formulario de Cierre</button>
+    <button class="tab-btn" data-tab="gastosTab" type="button">💰 Gastos y Flujo de Caja</button>
     <button class="tab-btn" data-tab="historyTab" type="button">Historial y Auditoría (<span id="countCierres">0</span>)</button>
     <button class="tab-btn" data-tab="reportsTab" type="button">Reportes y Gráficas</button>
     <button class="tab-btn" data-tab="usersTab" type="button">Usuarios y PINs</button>
@@ -869,7 +789,167 @@
     </form>
   </div>
 
-  <!-- TAB 2: HISTORIAL Y AUDITORÍA (LIMPIO, SOLO AUDITORÍA) -->
+  <!-- TAB 2: GASTOS Y FLUJO DE CAJA -->
+  <div id="gastosTab" class="hidden">
+    <div class="gf-kpi-grid">
+      <div class="gf-kpi-card">
+        <div class="gf-kpi-top">
+          <span class="gf-kpi-label">Ventas Consolidadas (Mes)</span>
+          <span class="gf-badge gf-badge-info">Día + Noche</span>
+        </div>
+        <div id="gfKpiVentasUsd" class="gf-kpi-value">$0.00 USD</div>
+        <div id="gfKpiVentasBs" class="gf-kpi-sub">0,00 Bs</div>
+      </div>
+      <div class="gf-kpi-card">
+        <div class="gf-kpi-top">
+          <span class="gf-kpi-label">Total Egresos / Gastos (Mes)</span>
+          <span class="gf-badge gf-badge-warning">Todos los rubros</span>
+        </div>
+        <div id="gfKpiGastosUsd" class="gf-kpi-value">$0.00 USD</div>
+        <div id="gfKpiGastosBs" class="gf-kpi-sub">0,00 Bs · 0 registros</div>
+      </div>
+      <div class="gf-kpi-card">
+        <div class="gf-kpi-top">
+          <span class="gf-kpi-label">Flujo Neto Disponible</span>
+          <span id="gfKpiFlujoBadge" class="gf-badge gf-badge-success">Positivo</span>
+        </div>
+        <div id="gfKpiFlujoUsd" class="gf-kpi-value">$0.00 USD</div>
+        <div id="gfKpiFlujoBs" class="gf-kpi-sub">Ventas − Egresos totales</div>
+      </div>
+      <div class="gf-kpi-card">
+        <div class="gf-kpi-top">
+          <span class="gf-kpi-label">Gastos del Día</span>
+          <span id="gfKpiDiaFecha" class="gf-badge gf-badge-neutral">Hoy</span>
+        </div>
+        <div id="gfKpiGastosDiaUsd" class="gf-kpi-value">$0.00 USD</div>
+        <div id="gfKpiGastosDiaSub" class="gf-kpi-sub">0 operaciones registradas hoy</div>
+      </div>
+    </div>
+
+    <div class="gf-grid-2">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Registrar Egreso / Gasto</div>
+            <div class="card-subtitle">Registro diario por fecha (sin turnos)</div>
+          </div>
+          <span class="gf-badge gf-badge-success">NUEVO REGISTRO</span>
+        </div>
+        <form id="gfGastoForm">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="gfGastoFecha">Fecha *</label>
+              <input type="date" id="gfGastoFecha" required />
+            </div>
+            <div class="field">
+              <label for="gfGastoCategoria">Categoría *</label>
+              <select id="gfGastoCategoria" required>
+                <option value="Proveedores / Distribuidoras">Proveedores / Distribuidoras</option>
+                <option value="Gastos Personales">Gastos Personales</option>
+                <option value="Empleados / Nómina">Empleados / Nómina</option>
+                <option value="Operativos y Caja Chica">Operativos y Caja Chica</option>
+                <option value="Servicios y Suministros">Servicios y Suministros</option>
+                <option value="Impuestos y Tasas">Impuestos y Tasas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label>Método / Moneda de Pago *</label>
+            <div class="gf-segmented" id="gfMetodoSegmented">
+              <button type="button" data-moneda="BS">Bs Pago Móvil / Efec.</button>
+              <button type="button" data-moneda="COP">COP Pesos</button>
+              <button type="button" data-moneda="USD" class="active">USD Efectivo / Zelle</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label id="gfGastoMontoLabel" for="gfGastoMonto">Monto en USD ($) *</label>
+              <input type="number" step="0.01" min="0.01" id="gfGastoMonto" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label id="gfGastoTasaLabel" for="gfGastoTasa">Tasa de Cambio (Bs / $) *</label>
+              <input type="number" step="0.01" min="0.01" id="gfGastoTasa" value="48.00" required />
+            </div>
+          </div>
+
+          <div id="gfGastoPreview" style="font-size:12px; color:var(--primary); background:var(--primary-soft); padding:8px 12px; border-radius:8px; margin-bottom:10px; font-weight:600;">
+            Equivalente calculado: $0.00 USD (0,00 Bs)
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <label for="gfGastoBeneficiario">Beneficiario / Proveedor *</label>
+            <input type="text" id="gfGastoBeneficiario" placeholder="Ej. Dropharma DM, Droguería Nena, Retiro personal..." required />
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label for="gfGastoConcepto">Referencia / Concepto *</label>
+            <input type="text" id="gfGastoConcepto" placeholder="Ej. Factura #F-49821, Adelanto nómina, Compra insumos..." required />
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnGfLimpiar">Limpiar</button>
+            <button type="submit" class="btn btn-primary btn-sm">+ Guardar Gasto</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Resumen de Gastos por Categoría & Flujo de Caja</div>
+            <div class="card-subtitle">Distribución porcentual acumulada del mes actual</div>
+          </div>
+        </div>
+        <div id="gfCategoryBars" class="gf-cat-bar-list"></div>
+        <div style="border-top:1px solid var(--border); padding-top:12px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:var(--text);">Flujo de Caja Diario (Últimos 7 Días · USD)</div>
+          <div class="gf-chart-box">
+            <canvas id="gfFlujoChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Egresos Registrados</div>
+          <div id="gfGastosCountSub" class="card-subtitle">Mostrando 0 registros</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnGfExportCsv">⬇ Exportar CSV (Excel)</button>
+      </div>
+
+      <div class="gf-filter-bar">
+        <div class="field">
+          <label for="gfFiltroFecha">Filtrar por Fecha</label>
+          <input type="date" id="gfFiltroFecha" />
+        </div>
+        <div class="field">
+          <label for="gfFiltroCategoria">Categoría</label>
+          <select id="gfFiltroCategoria">
+            <option value="TODAS">Todas las categorías</option>
+            <option value="Proveedores / Distribuidoras">Proveedores / Distribuidoras</option>
+            <option value="Gastos Personales">Gastos Personales</option>
+            <option value="Empleados / Nómina">Empleados / Nómina</option>
+            <option value="Operativos y Caja Chica">Operativos y Caja Chica</option>
+            <option value="Servicios y Suministros">Servicios y Suministros</option>
+            <option value="Impuestos y Tasas">Impuestos y Tasas</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gfFiltroBuscar">Buscar</label>
+          <input type="text" id="gfFiltroBuscar" placeholder="Buscar proveedor, beneficiario o concepto..." />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnGfClearFilters" style="height:40px;">Limpiar filtros</button>
+      </div>
+
+      <div id="gfGastosList" class="gf-expense-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: HISTORIAL Y AUDITORÍA -->
   <div id="historyTab" class="hidden">
     <div class="card">
       <div class="card-header">
@@ -899,7 +979,7 @@
     <div id="listaCierres"></div>
   </div>
 
-  <!-- TAB 3: REPORTES Y GRÁFICAS (VENTA DIARIA + DÍA/NOCHE + CONSOLIDADO USD) -->
+  <!-- TAB 4: REPORTES Y GRÁFICAS -->
   <div id="reportsTab" class="hidden">
     <div class="card">
       <div class="card-header">
@@ -938,9 +1018,7 @@
       </div>
 
       <div id="shiftSummaryBanner" class="shift-summary-banner"></div>
-
       <div id="reportesKpis"></div>
-
       <div id="dailyBreakdownSection" class="daily-breakdown-box"></div>
 
       <div class="charts-grid-3">
@@ -981,7 +1059,7 @@
     </div>
   </div>
 
-  <!-- TAB 4: GESTIÓN DE USUARIOS -->
+  <!-- TAB 5: GESTIÓN DE USUARIOS -->
   <div id="usersTab" class="hidden">
     <div class="card">
       <div class="card-header">
@@ -1025,7 +1103,7 @@
       <button class="close-x" id="btnCloseCloud" type="button">&times;</button>
     </div>
     <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-      Conecta el <strong>Gist privado de Caja</strong> para sincronizar cierres, supervisores y vendedores entre todos los teléfonos y computadoras.
+      Conecta el <strong>Gist privado de Caja</strong> para sincronizar cierres, gastos/flujo de caja, supervisores y vendedores entre todos los teléfonos y computadoras.
     </p>
     <div class="field" style="margin-bottom:10px;">
       <label for="ghToken">1. GitHub Personal Access Token (permiso: gist)</label>
@@ -1065,6 +1143,7 @@
 
 <script>
   const STORAGE_KEY = 'unitas_caja_cierres_v4';
+  const GASTOS_KEY = 'unitas_caja_gastos_v1';
   const USERS_KEY = 'unitas_caja_users_v4';
   const CLOUD_KEY = 'unitas_caja_cloud_v1';
   const SESSION_KEY = 'unitas_caja_session_v4';
@@ -1076,6 +1155,24 @@
     mensual: 'Mensual',
     trimestral: 'Trimestral',
     anual: 'Anual'
+  };
+
+  const GF_CATEGORIES = [
+    'Proveedores / Distribuidoras',
+    'Gastos Personales',
+    'Empleados / Nómina',
+    'Operativos y Caja Chica',
+    'Servicios y Suministros',
+    'Impuestos y Tasas'
+  ];
+
+  const GF_CATEGORY_BADGES = {
+    'Proveedores / Distribuidoras': { cls: 'gf-badge-info', color: '#145338' },
+    'Gastos Personales': { cls: 'gf-badge-warning', color: '#d97706' },
+    'Empleados / Nómina': { cls: 'gf-badge-purple', color: '#6941c6' },
+    'Operativos y Caja Chica': { cls: 'gf-badge-neutral', color: '#475467' },
+    'Servicios y Suministros': { cls: 'gf-badge-success', color: '#027a48' },
+    'Impuestos y Tasas': { cls: 'gf-badge-danger', color: '#b42318' }
   };
 
   const DEFAULT_USERS = {
@@ -1123,6 +1220,7 @@
   }
 
   let cierres = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let gastosFlujo = JSON.parse(localStorage.getItem(GASTOS_KEY) || '[]');
   let usersData = JSON.parse(localStorage.getItem(USERS_KEY) || 'null') || cloneDefaultUsers();
   if (!Array.isArray(usersData.supervisors) || usersData.supervisors.length !== 3) {
     usersData.supervisors = cloneDefaultUsers().supervisors;
@@ -1134,7 +1232,10 @@
   let currentUser = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
   let deferredInstallPrompt = null;
   let activePeriod = 'diaria';
-  let activeCurrencyFilter = 'all'; // 'all' | 'bs' | 'cop' | 'usd'
+  let activeCurrencyFilter = 'all';
+
+  let gfSelectedMoneda = 'USD';
+  let gfFlujoChartInstance = null;
 
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseFloat($(id).value) || 0;
@@ -1200,10 +1301,16 @@
   function fmtCop(n) {
     return (Number(n) || 0).toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' COP';
   }
+  function fmtDateDisplay(iso) {
+    if (!iso) return '--';
+    const [y, m, d] = iso.slice(0, 10).split('-');
+    return `${d}/${m}/${y}`;
+  }
   function setToday() {
     const today = new Date().toISOString().split('T')[0];
     $('fechaCierre').value = today;
     if (!$('repFechaRef').value) $('repFechaRef').value = today;
+    if (!$('gfGastoFecha').value) $('gfGastoFecha').value = today;
   }
 
   // --- LOGIN Y ROLES ---
@@ -1306,10 +1413,11 @@
       renderHistorial();
       renderReportes();
       renderUsuariosAdmin();
+      renderGastosFlujoAll();
     }
   }
 
-  // --- CÁLCULOS EN TIEMPO REAL ---
+  // --- CÁLCULOS EN TIEMPO REAL DEL CIERRE ---
   function calcularTodo() {
     const bsEfectivo = num('bsEfectivo');
     const pmCant = parseInt($('pmCantidad').value, 10) || 0;
@@ -1459,6 +1567,7 @@
     if (isSup) {
       renderHistorial();
       renderReportes();
+      renderGastosFlujoAll();
     }
     resetForm();
 
@@ -1483,6 +1592,305 @@
 
   $('btnLimpiarFormVend').addEventListener('click', resetForm);
   $('btnLimpiarFormSup').addEventListener('click', resetForm);
+
+  // --- MÓDULO GASTOS Y FLUJO DE CAJA ---
+  function gfGetLastTasaBs() {
+    const withTasa = cierres.find((c) => Number(c.tasaDolares) > 0);
+    return withTasa ? Number(withTasa.tasaDolares) : 48;
+  }
+
+  function gfSelectMoneda(moneda) {
+    gfSelectedMoneda = moneda;
+    document.querySelectorAll('#gfMetodoSegmented button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.moneda === moneda);
+    });
+    const montoLabel = $('gfGastoMontoLabel');
+    const tasaLabel = $('gfGastoTasaLabel');
+    const tasaInput = $('gfGastoTasa');
+    if (moneda === 'USD') {
+      montoLabel.textContent = 'Monto en USD ($) *';
+      tasaLabel.textContent = 'Tasa de referencia (Bs / $) *';
+      tasaInput.value = gfGetLastTasaBs();
+    } else if (moneda === 'BS') {
+      montoLabel.textContent = 'Monto en Bolívares (Bs) *';
+      tasaLabel.textContent = 'Tasa de Cambio (Bs / $) *';
+      tasaInput.value = gfGetLastTasaBs();
+    } else {
+      montoLabel.textContent = 'Monto en Pesos (COP) *';
+      tasaLabel.textContent = 'Tasa de Cambio (COP / $) *';
+      tasaInput.value = 4000;
+    }
+    gfUpdatePreview();
+  }
+
+  document.querySelectorAll('#gfMetodoSegmented button').forEach((btn) => {
+    btn.addEventListener('click', () => gfSelectMoneda(btn.dataset.moneda));
+  });
+
+  function gfUpdatePreview() {
+    const monto = parseFloat($('gfGastoMonto').value) || 0;
+    const tasa = parseFloat($('gfGastoTasa').value) || 1;
+    const tasaBsRef = gfGetLastTasaBs();
+    let usd = monto;
+    if (gfSelectedMoneda === 'BS' || gfSelectedMoneda === 'COP') {
+      usd = tasa > 0 ? monto / tasa : 0;
+    }
+    const bsEq = usd * (gfSelectedMoneda === 'BS' ? tasa : tasaBsRef);
+    $('gfGastoPreview').textContent = `Equivalente calculado: ${fmtUsd(usd)} USD (${fmtBs(bsEq)})`;
+  }
+
+  $('gfGastoMonto').addEventListener('input', gfUpdatePreview);
+  $('gfGastoTasa').addEventListener('input', gfUpdatePreview);
+
+  function gfResetForm() {
+    $('gfGastoForm').reset();
+    $('gfGastoFecha').value = new Date().toISOString().split('T')[0];
+    gfSelectMoneda('USD');
+  }
+  $('btnGfLimpiar').addEventListener('click', gfResetForm);
+
+  $('gfGastoForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    const montoOriginal = parseFloat($('gfGastoMonto').value) || 0;
+    const tasa = parseFloat($('gfGastoTasa').value) || 1;
+    let montoUsd = montoOriginal;
+    if (gfSelectedMoneda === 'BS' || gfSelectedMoneda === 'COP') {
+      montoUsd = tasa > 0 ? montoOriginal / tasa : 0;
+    }
+    const nuevo = {
+      id: 'g_' + Date.now(),
+      fecha: $('gfGastoFecha').value,
+      categoria: $('gfGastoCategoria').value,
+      moneda: gfSelectedMoneda,
+      montoOriginal,
+      tasa,
+      montoUsd: Number(montoUsd.toFixed(2)),
+      beneficiario: $('gfGastoBeneficiario').value.trim(),
+      concepto: $('gfGastoConcepto').value.trim(),
+      estado: 'Verificado',
+      registradoPor: currentUser.name,
+      updatedAt: new Date().toISOString()
+    };
+    gastosFlujo.unshift(nuevo);
+    localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
+    gfResetForm();
+    renderGastosFlujoAll();
+    if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
+    showToast('Gasto registrado correctamente.');
+  });
+
+  window.gfToggleEstado = async function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    const g = gastosFlujo.find((x) => x.id === id);
+    if (!g) return;
+    g.estado = g.estado === 'Verificado' ? 'Pendiente' : 'Verificado';
+    g.updatedAt = new Date().toISOString();
+    localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
+    renderGastosList();
+    if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
+  };
+
+  window.gfDeleteGasto = function(id) {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    askConfirm('¿Seguro que deseas eliminar este gasto?', async () => {
+      gastosFlujo = gastosFlujo.filter((x) => x.id !== id);
+      localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
+      renderGastosFlujoAll();
+      if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
+      showToast('Gasto eliminado.');
+    });
+  };
+
+  $('gfFiltroFecha').addEventListener('change', () => renderGastosList());
+  $('gfFiltroCategoria').addEventListener('change', () => renderGastosList());
+  $('gfFiltroBuscar').addEventListener('input', () => renderGastosList());
+  $('btnGfClearFilters').addEventListener('click', () => {
+    $('gfFiltroFecha').value = '';
+    $('gfFiltroCategoria').value = 'TODAS';
+    $('gfFiltroBuscar').value = '';
+    renderGastosList();
+  });
+
+  function renderGastosFlujoAll() {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    renderGfKPIs();
+    renderGfCategoryBars();
+    renderGastosList();
+    renderGfFlujoChart();
+  }
+
+  function renderGfKPIs() {
+    const todayISO = new Date().toISOString().slice(0, 10);
+    const mesActual = todayISO.slice(0, 7);
+    const tasaBs = gfGetLastTasaBs();
+
+    const ventasMesUsd = cierres
+      .filter((c) => c.fecha && c.fecha.startsWith(mesActual))
+      .reduce((acc, c) => acc + getCierreUsd(c), 0);
+
+    const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesActual));
+    const gastosMesUsd = gastosMes.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
+
+    const flujoNeto = ventasMesUsd - gastosMesUsd;
+
+    const gastosDia = gastosFlujo.filter((g) => g.fecha === todayISO);
+    const gastosDiaUsd = gastosDia.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
+
+    $('gfKpiVentasUsd').textContent = `${fmtUsd(ventasMesUsd)} USD`;
+    $('gfKpiVentasBs').textContent = `${fmtBs(ventasMesUsd * tasaBs)} · Tasa ${tasaBs} Bs/$`;
+
+    $('gfKpiGastosUsd').textContent = `${fmtUsd(gastosMesUsd)} USD`;
+    $('gfKpiGastosBs').textContent = `${fmtBs(gastosMesUsd * tasaBs)} · ${gastosMes.length} registro(s)`;
+
+    $('gfKpiFlujoUsd').textContent = `${fmtUsd(flujoNeto)} USD`;
+    $('gfKpiFlujoBs').textContent = `${fmtBs(flujoNeto * tasaBs)}`;
+    const badge = $('gfKpiFlujoBadge');
+    badge.textContent = flujoNeto >= 0 ? 'Positivo' : 'Negativo';
+    badge.className = 'gf-badge ' + (flujoNeto >= 0 ? 'gf-badge-success' : 'gf-badge-danger');
+
+    $('gfKpiDiaFecha').textContent = fmtDateDisplay(todayISO);
+    $('gfKpiGastosDiaUsd').textContent = `${fmtUsd(gastosDiaUsd)} USD`;
+    $('gfKpiGastosDiaSub').textContent = `${gastosDia.length} operaciones registradas hoy`;
+  }
+
+  function renderGfCategoryBars() {
+    const mesActual = new Date().toISOString().slice(0, 7);
+    const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesActual));
+    const total = gastosMes.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
+
+    const totals = {};
+    GF_CATEGORIES.forEach((c) => { totals[c] = 0; });
+    gastosMes.forEach((g) => {
+      totals[g.categoria] = (totals[g.categoria] || 0) + Number(g.montoUsd || 0);
+    });
+
+    const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+    $('gfCategoryBars').innerHTML = sorted.map(([cat, val]) => {
+      const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+      const color = (GF_CATEGORY_BADGES[cat] && GF_CATEGORY_BADGES[cat].color) || '#145338';
+      return `
+        <div>
+          <div class="gf-cat-bar-head">
+            <span class="gf-cat-bar-name">${escapeHtml(cat)}</span>
+            <span class="gf-cat-bar-val"><b>${fmtUsd(val)}</b> · ${pct}%</span>
+          </div>
+          <div class="gf-cat-bar-track">
+            <div class="gf-cat-bar-fill" style="width:${pct}%; background:${color};"></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderGastosList() {
+    const fecha = $('gfFiltroFecha').value;
+    const cat = $('gfFiltroCategoria').value;
+    const q = $('gfFiltroBuscar').value.trim().toLowerCase();
+    const tasaBsRef = gfGetLastTasaBs();
+
+    const filtered = gastosFlujo.filter((g) => {
+      if (fecha && g.fecha !== fecha) return false;
+      if (cat !== 'TODAS' && g.categoria !== cat) return false;
+      if (q) {
+        const hay = `${g.beneficiario} ${g.concepto} ${g.categoria}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+    $('gfGastosCountSub').textContent = `Mostrando ${filtered.length} registro(s)`;
+    const list = $('gfGastosList');
+    if (!filtered.length) {
+      list.innerHTML = `<div style="text-align:center; padding: 24px; color: var(--muted); font-size: 13px;">No hay egresos registrados con estos filtros.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((g) => {
+      const badgeInfo = GF_CATEGORY_BADGES[g.categoria] || { cls: 'gf-badge-neutral' };
+      const estadoCls = g.estado === 'Verificado' ? 'gf-badge-success' : 'gf-badge-warning';
+      const bsEq = g.moneda === 'BS' ? g.montoOriginal : g.montoUsd * tasaBsRef;
+      const origLabel = g.moneda === 'USD'
+        ? 'USD'
+        : (g.moneda === 'BS' ? `Bs · ${Number(g.montoOriginal).toLocaleString('es-VE')}` : `COP · ${Number(g.montoOriginal).toLocaleString('es-CO')}`);
+      const safeId = escapeHtml(g.id);
+
+      return `
+        <div class="gf-expense-row">
+          <div><span class="gf-badge ${badgeInfo.cls}">${escapeHtml(String(g.categoria).split(' / ')[0])}</span></div>
+          <div>
+            <div class="gf-expense-title">${escapeHtml(g.beneficiario)}</div>
+            <div class="gf-expense-desc">${escapeHtml(g.concepto)}</div>
+          </div>
+          <div style="font-size:12px; color:var(--muted);">${fmtDateDisplay(g.fecha)}</div>
+          <div style="font-size:12px; color:#344054;">${escapeHtml(origLabel)}</div>
+          <div class="gf-expense-amount">
+            <div class="gf-expense-amount-usd">${fmtUsd(g.montoUsd)} USD</div>
+            <div class="gf-expense-amount-sub">${fmtBs(bsEq)}</div>
+          </div>
+          <div><span class="gf-badge ${estadoCls}">${escapeHtml(g.estado)}</span></div>
+          <div class="gf-expense-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="gfToggleEstado('${safeId}')">Auditar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="gfDeleteGasto('${safeId}')">Borrar</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderGfFlujoChart() {
+    const ctx = $('gfFlujoChart');
+    if (!ctx || typeof Chart === 'undefined') return;
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      days.push(d.toISOString().slice(0, 10));
+    }
+    const labels = days.map((d) => {
+      const [, m, day] = d.split('-');
+      return `${day}/${m}`;
+    });
+    const ventasArr = days.map((d) => cierres.filter((c) => c.fecha === d).reduce((a, c) => a + getCierreUsd(c), 0));
+    const gastosArr = days.map((d) => gastosFlujo.filter((g) => g.fecha === d).reduce((a, g) => a + Number(g.montoUsd || 0), 0));
+    const netoArr = days.map((_, i) => Number((ventasArr[i] - gastosArr[i]).toFixed(2)));
+
+    if (gfFlujoChartInstance) gfFlujoChartInstance.destroy();
+    gfFlujoChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Flujo Neto (USD)',
+          data: netoArr,
+          borderColor: '#145338',
+          backgroundColor: 'rgba(20, 83, 56, 0.12)',
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+
+  $('btnGfExportCsv').addEventListener('click', () => {
+    if (!currentUser || currentUser.role !== 'supervisor') return;
+    if (!gastosFlujo.length) return showToast('No hay gastos para exportar.', true);
+    const headers = ['Fecha', 'Categoria', 'Beneficiario', 'Concepto', 'Moneda', 'Monto_Original', 'Tasa', 'Monto_USD', 'Estado', 'Registrado_Por'];
+    const rows = gastosFlujo.map((g) => [
+      g.fecha, g.categoria, g.beneficiario, g.concepto, g.moneda, g.montoOriginal, g.tasa, g.montoUsd, g.estado, g.registradoPor
+    ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `gastos_unitas_norte_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+  });
 
   // --- HISTORIAL Y AUDITORÍA ---
   function renderHistorial() {
@@ -1586,6 +1994,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
       renderHistorial();
       renderReportes();
+      renderGastosFlujoAll();
       if (cloudCfg.token && cloudCfg.gistId) await pushToGist();
       showToast('Registro eliminado.');
     });
@@ -1596,7 +2005,7 @@
     $(id).addEventListener('change', renderHistorial);
   });
 
-  // --- REPORTES Y GRÁFICAS (VENTA DIARIA + DÍA/NOCHE + CONSOLIDADO USD) ---
+  // --- REPORTES Y GRÁFICAS ---
   function getPeriodRange(fechaIso, period) {
     const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
     const [y, m, d] = clean.split('-').map(Number);
@@ -1658,7 +2067,6 @@
       const cierreUsd = getCierreUsd(c);
       const cierreBs = Number(c.totalGeneralBs) || 0;
 
-      // Acumulados por turno dentro del rango (para banners Día / Noche / Suma)
       if (turno === 'noche') {
         acc.nocheUsd += cierreUsd;
         acc.nocheBs += cierreBs;
@@ -2296,10 +2704,15 @@
     if ((!currentUser || currentUser.role !== 'supervisor') && tabId !== 'formTab') return;
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
     $('formTab').classList.toggle('hidden', tabId !== 'formTab');
+    $('gastosTab').classList.toggle('hidden', tabId !== 'gastosTab');
     $('historyTab').classList.toggle('hidden', tabId !== 'historyTab');
     $('reportsTab').classList.toggle('hidden', tabId !== 'reportsTab');
     $('usersTab').classList.toggle('hidden', tabId !== 'usersTab');
     if (tabId === 'reportsTab') renderReportes();
+    if (tabId === 'gastosTab') {
+      renderGastosFlujoAll();
+      setTimeout(() => renderGfFlujoChart(), 60);
+    }
   }
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -2336,6 +2749,7 @@
       if (file && file.content) {
         const parsed = JSON.parse(file.content);
         const remoteCierres = Array.isArray(parsed) ? parsed : (parsed.cierres || []);
+        const remoteGastos = !Array.isArray(parsed) && Array.isArray(parsed.gastosFlujo) ? parsed.gastosFlujo : [];
         const remoteUsers = !Array.isArray(parsed) ? parsed.users : null;
 
         if (Array.isArray(remoteCierres)) {
@@ -2351,6 +2765,19 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cierres));
         }
 
+        if (Array.isArray(remoteGastos) && remoteGastos.length) {
+          const gMap = new Map();
+          [...gastosFlujo, ...remoteGastos].forEach((item) => {
+            if (!item || !item.id) return;
+            const prev = gMap.get(item.id);
+            if (!prev || (item.updatedAt || '') >= (prev.updatedAt || '')) {
+              gMap.set(item.id, item);
+            }
+          });
+          gastosFlujo = Array.from(gMap.values()).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+          localStorage.setItem(GASTOS_KEY, JSON.stringify(gastosFlujo));
+        }
+
         if (remoteUsers && Array.isArray(remoteUsers.supervisors) && remoteUsers.supervisors.length === 3) {
           if (!usersData.updatedAt || (remoteUsers.updatedAt || '') >= usersData.updatedAt) {
             usersData = remoteUsers;
@@ -2363,6 +2790,7 @@
           renderHistorial();
           renderReportes();
           renderUsuariosAdmin();
+          renderGastosFlujoAll();
         }
       }
       updateCloudUI(true, 'Nube: Sincronizado');
@@ -2374,7 +2802,7 @@
   async function pushToGist() {
     if (!cloudCfg.token || !cloudCfg.gistId) return;
     try {
-      const payload = { cierres, users: usersData };
+      const payload = { cierres, gastosFlujo, users: usersData };
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
         method: 'PATCH',
         headers: {
@@ -2436,10 +2864,10 @@
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            description: 'Farmacia Unitas Norte - Cierres Diarios de Caja y Usuarios',
+            description: 'Farmacia Unitas Norte - Cierres Diarios de Caja, Gastos y Usuarios',
             public: false,
             files: {
-              [GIST_FILENAME]: { content: JSON.stringify({ cierres, users: usersData }, null, 2) }
+              [GIST_FILENAME]: { content: JSON.stringify({ cierres, gastosFlujo, users: usersData }, null, 2) }
             }
           })
         });
@@ -2466,7 +2894,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v17';
+      const CACHE_NAME = 'unitas-cierre-v18';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
@@ -2507,6 +2935,7 @@
   // Inicializar
   setToday();
   calcularTodo();
+  gfSelectMoneda('USD');
   populateLoginSelects();
   aplicarPermisosVista();
   if (cloudCfg.token && cloudCfg.gistId) {
