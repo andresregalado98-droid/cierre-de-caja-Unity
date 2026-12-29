@@ -221,10 +221,10 @@
 
     /* Reportes y Gráficas */
     .filter-toolbar {
-      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;
       justify-content: space-between; margin-bottom: 14px;
     }
-    .filter-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .filter-controls { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
     .period-switch {
       display: inline-flex; gap: 4px; background: #e6f2ec; padding: 4px;
       border-radius: 10px; border: 1px solid #bfe0cf; flex-wrap: wrap;
@@ -330,6 +330,39 @@
     }
 
     /* ================= ESTILOS MÓDULO GASTOS Y FLUJO DE CAJA ================= */
+    .gf-cutoff-banner {
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .gf-cutoff-banner.cierre-fin-mes {
+      border-width: 2.5px;
+      box-shadow: 0 8px 22px rgba(20, 83, 56, 0.12);
+    }
+    .gf-cutoff-banner.estado-positivo { border-color: #027a48; background: #f2fbf6; }
+    .gf-cutoff-banner.estado-negativo { border-color: #b91c1c; background: #fef5f5; }
+    .gf-cutoff-banner.estado-cero { border-color: #475467; background: #f8fafc; }
+    .gf-cutoff-controls {
+      display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;
+    }
+    .gf-carry-toggle {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff;
+      font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .gf-carry-toggle input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;
+    }
+
     .gf-kpi-grid {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
     }
@@ -373,7 +406,7 @@
     .gf-chart-box { position: relative; height: 220px; width: 100%; }
 
     .gf-filter-bar {
-      display: grid; grid-template-columns: 160px 230px 1fr auto; gap: 10px;
+      display: grid; grid-template-columns: 150px 150px 210px 1fr auto; gap: 10px;
       align-items: end; margin-bottom: 14px;
     }
     .gf-expense-list { display: flex; flex-direction: column; gap: 10px; }
@@ -561,7 +594,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="fechaCierre">Fecha *</label>
+            <label for="fechaCierre">Fecha (1 día) *</label>
             <input type="date" id="fechaCierre" required />
           </div>
         </div>
@@ -791,10 +824,33 @@
 
   <!-- TAB 2: GASTOS Y FLUJO DE CAJA -->
   <div id="gastosTab" class="hidden">
+    <!-- Banner superior de Corte Mensual / Cierre Fin de Mes -->
+    <div id="gfCutoffBanner" class="gf-cutoff-banner estado-cero">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span id="gfCutoffTag" class="gf-badge gf-badge-neutral">CORTE MENSUAL</span>
+          <strong id="gfCutoffTitle" style="font-size:15px;">Flujo de Caja Mensual</strong>
+        </div>
+        <div id="gfCutoffDesc" style="font-size:12.5px;color:var(--muted);">
+          Calculando ingresos, egresos y resultado neto del mes...
+        </div>
+      </div>
+      <div class="gf-cutoff-controls">
+        <div class="field" style="min-width:155px;">
+          <label for="gfMesCorte">Mes de Corte</label>
+          <input type="month" id="gfMesCorte" />
+        </div>
+        <label class="gf-carry-toggle" for="gfArrastreMesAnterior">
+          <input type="checkbox" id="gfArrastreMesAnterior" />
+          <span>Agregar resultado del mes anterior</span>
+        </label>
+      </div>
+    </div>
+
     <div class="card" id="gfCurrencySummaryCard" style="margin-bottom: 16px;">
       <div class="card-header">
         <div>
-          <div class="card-title">Gastos por Moneda (Mes Actual)</div>
+          <div class="card-title">Gastos por Moneda (Mes de Corte)</div>
           <div class="card-subtitle" id="gfCurrencyMonthSub">Incluye egresos registrados y gastos en efectivo de cada cierre</div>
         </div>
         <span class="section-tag">Bs · COP · USD</span>
@@ -941,7 +997,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Resumen de Gastos por Categoría & Flujo de Caja</div>
-            <div class="card-subtitle">Distribución porcentual acumulada del mes actual</div>
+            <div class="card-subtitle">Distribución porcentual acumulada del mes de corte</div>
           </div>
         </div>
         <div id="gfCategoryBars" class="gf-cat-bar-list"></div>
@@ -965,8 +1021,12 @@
 
       <div class="gf-filter-bar">
         <div class="field">
-          <label for="gfFiltroFecha">Filtrar por Fecha</label>
-          <input type="date" id="gfFiltroFecha" />
+          <label for="gfFiltroDesde">Desde</label>
+          <input type="date" id="gfFiltroDesde" />
+        </div>
+        <div class="field">
+          <label for="gfFiltroHasta">Hasta</label>
+          <input type="date" id="gfFiltroHasta" />
         </div>
         <div class="field">
           <label for="gfFiltroCategoria">Categoría</label>
@@ -998,11 +1058,17 @@
         <div class="card-title">Filtros de Auditoría</div>
         <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Exportar CSV (Excel)</button>
       </div>
-      <div class="grid-3">
+      <div class="grid-2" style="margin-bottom:12px;">
         <div class="field">
-          <label for="filtroFecha">Filtrar por Fecha</label>
-          <input type="date" id="filtroFecha" />
+          <label for="filtroFechaDesde">Desde</label>
+          <input type="date" id="filtroFechaDesde" />
         </div>
+        <div class="field">
+          <label for="filtroFechaHasta">Hasta</label>
+          <input type="date" id="filtroFechaHasta" />
+        </div>
+      </div>
+      <div class="grid-2">
         <div class="field">
           <label for="filtroVendedor">Filtrar por Vendedor</label>
           <input type="text" id="filtroVendedor" placeholder="Todos los vendedores..." />
@@ -1037,11 +1103,15 @@
 
       <div class="filter-toolbar">
         <div class="filter-controls">
-          <div class="field" style="min-width:165px;">
-            <label for="repFechaRef">Fecha (Venta diaria / referencia)</label>
-            <input type="date" id="repFechaRef" />
+          <div class="field" style="min-width:155px;">
+            <label for="repFechaDesde">Desde</label>
+            <input type="date" id="repFechaDesde" />
           </div>
-          <div class="field" style="min-width:165px;">
+          <div class="field" style="min-width:155px;">
+            <label for="repFechaHasta">Hasta</label>
+            <input type="date" id="repFechaHasta" />
+          </div>
+          <div class="field" style="min-width:150px;">
             <label for="repTurno">Turno</label>
             <select id="repTurno">
               <option value="todos">Todos (Día + Noche)</option>
@@ -1049,7 +1119,7 @@
               <option value="noche">Solo Noche</option>
             </select>
           </div>
-          <div class="field" style="min-width:200px;">
+          <div class="field" style="min-width:190px;">
             <label for="repVendedor">Vendedor</label>
             <select id="repVendedor">
               <option value="">Todos los vendedores</option>
@@ -1082,7 +1152,7 @@
         <div class="chart-box">
           <div class="chart-title">
             <span>Tendencia Consolidada (USD)</span>
-            <span class="section-tag" id="repTrendTag">Últimos 7d</span>
+            <span class="section-tag" id="repTrendTag">Rango</span>
           </div>
           <svg class="chart-svg" id="chartTrendUsd" viewBox="0 0 360 220" preserveAspectRatio="none"></svg>
           <div class="chart-legend">
@@ -1194,7 +1264,7 @@
   const GIST_FILENAME = 'unitas_caja_cierres.json';
 
   const PERIOD_LABELS = {
-    diaria: 'Venta Diaria',
+    diaria: 'Venta Diaria / Rango',
     semanal: 'Semanal (7d)',
     mensual: 'Mensual',
     trimestral: 'Trimestral',
@@ -1519,8 +1589,10 @@
   function setToday() {
     const today = new Date().toISOString().split('T')[0];
     $('fechaCierre').value = today;
-    if (!$('repFechaRef').value) $('repFechaRef').value = today;
+    if (!$('repFechaDesde').value) $('repFechaDesde').value = today;
+    if (!$('repFechaHasta').value) $('repFechaHasta').value = today;
     if (!$('gfGastoFecha').value) $('gfGastoFecha').value = today;
+    if (!$('gfMesCorte').value) $('gfMesCorte').value = today.slice(0, 7);
   }
 
   // --- LOGIN Y ROLES ---
@@ -1849,6 +1921,34 @@
     return { bs, cop, usd, bsUsd, copUsd, totalUsd, totalBs };
   }
 
+  function getPreviousMonthKey(ym) {
+    const [y, m] = (ym || '').split('-').map(Number);
+    if (!y || !m) return '';
+    const d = new Date(y, m - 2, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getMonthNetFlowUsd(ym) {
+    if (!ym) return { ventasUsd: 0, gastosUsd: 0, netoUsd: 0 };
+    const ventasUsd = cierres
+      .filter((c) => c.fecha && c.fecha.startsWith(ym))
+      .reduce((acc, c) => acc + getCierreUsd(c), 0);
+    const combined = getCombinedMonthExpenses(ym);
+    const gastosUsd = combined.totalUsd;
+    return { ventasUsd, gastosUsd, netoUsd: ventasUsd - gastosUsd };
+  }
+
+  function isMonthEndOrClosing(ym) {
+    const todayISO = new Date().toISOString().slice(0, 10);
+    const currentYM = todayISO.slice(0, 7);
+    if (!ym) return false;
+    if (ym < currentYM) return true;
+    if (ym > currentYM) return false;
+    const [y, m, d] = todayISO.split('-').map(Number);
+    const lastDay = new Date(y, m, 0).getDate();
+    return (lastDay - d) <= 2;
+  }
+
   function getCombinedMonthExpenses(mesActual) {
     const tasaBs = gfGetLastTasaBs();
     const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesActual));
@@ -2009,29 +2109,68 @@
     });
   };
 
-  $('gfFiltroFecha').addEventListener('change', () => renderGastosList());
-  $('gfFiltroCategoria').addEventListener('change', () => renderGastosList());
+  ['gfFiltroDesde', 'gfFiltroHasta', 'gfFiltroCategoria'].forEach((id) => {
+    $(id).addEventListener('change', () => renderGastosList());
+  });
   $('gfFiltroBuscar').addEventListener('input', () => renderGastosList());
   $('btnGfClearFilters').addEventListener('click', () => {
-    $('gfFiltroFecha').value = '';
+    $('gfFiltroDesde').value = '';
+    $('gfFiltroHasta').value = '';
     $('gfFiltroCategoria').value = 'TODAS';
     $('gfFiltroBuscar').value = '';
     renderGastosList();
   });
 
+  $('gfMesCorte').addEventListener('change', () => renderGastosFlujoAll());
+  $('gfArrastreMesAnterior').addEventListener('change', () => renderGastosFlujoAll());
+
   function renderGastosFlujoAll() {
     if (!currentUser || currentUser.role !== 'supervisor') return;
-    renderGfCurrencySummary();
-    renderGfKPIs();
-    renderGfCategoryBars();
+    const mesCorte = $('gfMesCorte').value || new Date().toISOString().slice(0, 7);
+    renderGfCutoffBanner(mesCorte);
+    renderGfCurrencySummary(mesCorte);
+    renderGfKPIs(mesCorte);
+    renderGfCategoryBars(mesCorte);
     renderGastosList();
     renderGfFlujoChart();
   }
 
-  function renderGfCurrencySummary() {
-    const mesActual = new Date().toISOString().slice(0, 7);
+  function renderGfCutoffBanner(mesCorte) {
+    const carryOn = $('gfArrastreMesAnterior').checked;
+    const prevYM = getPreviousMonthKey(mesCorte);
+    const prevFlow = carryOn ? getMonthNetFlowUsd(prevYM) : { netoUsd: 0 };
+    const currFlow = getMonthNetNetFlow(mesCorte, carryOn ? prevFlow.netoUsd : 0);
+
+    const estadoLabel = currFlow.netoTotal > 0.009 ? 'POSITIVO' : (currFlow.netoTotal < -0.009 ? 'NEGATIVO' : 'EN 0');
+    const estadoClass = estadoLabel === 'POSITIVO' ? 'estado-positivo' : (estadoLabel === 'NEGATIVO' ? 'estado-negativo' : 'estado-cero');
+    const badgeClass = estadoLabel === 'POSITIVO' ? 'gf-badge-success' : (estadoLabel === 'NEGATIVO' ? 'gf-badge-danger' : 'gf-badge-neutral');
+    const isClosing = isMonthEndOrClosing(mesCorte);
+
+    const banner = $('gfCutoffBanner');
+    banner.className = `gf-cutoff-banner ${estadoClass} ${isClosing ? 'cierre-fin-mes' : ''}`;
+
+    $('gfCutoffTag').className = `gf-badge ${badgeClass}`;
+    $('gfCutoffTag').textContent = isClosing ? `CIERRE FIN DE MES · ${estadoLabel}` : `CORTE ${mesCorte} · ${estadoLabel}`;
+    $('gfCutoffTitle').textContent = `Resultado Neto (${mesCorte}): ${fmtUsd(currFlow.netoTotal)} USD`;
+    $('gfCutoffDesc').textContent = carryOn
+      ? `Mes: ${fmtUsd(currFlow.netoMes)} · Arrastre ${prevYM || 'previo'}: ${fmtUsd(prevFlow.netoUsd)} · Ingresos: ${fmtUsd(currFlow.ventasUsd)} · Egresos: ${fmtUsd(currFlow.gastosUsd)}`
+      : `Sin arrastre (inicia en 0) · Ingresos: ${fmtUsd(currFlow.ventasUsd)} · Egresos: ${fmtUsd(currFlow.gastosUsd)}`;
+  }
+
+  function getMonthNetNetFlow(mesCorte, carryUsd) {
+    const base = getMonthNetFlowUsd(mesCorte);
+    return {
+      ventasUsd: base.ventasUsd,
+      gastosUsd: base.gastosUsd,
+      netoMes: base.netoUsd,
+      netoTotal: base.netoUsd + (Number(carryUsd) || 0)
+    };
+  }
+
+  function renderGfCurrencySummary(mesCorte) {
     const tasaBs = gfGetLastTasaBs();
-    const { acc } = getCombinedMonthExpenses(mesActual);
+    const { acc } = getCombinedMonthExpenses(mesCorte);
+    $('gfCurrencyMonthSub').textContent = `Corte ${mesCorte} · Incluye egresos registrados y gastos en efectivo de cada cierre`;
 
     $('gfMonedaBsVal').textContent = fmtBs(acc.BS.total);
     $('gfMonedaBsEq').textContent = `Equivalente: ${fmtUsd(acc.BS.usdEq)} USD · ${acc.BS.regCount + acc.BS.cierreCount} operaciones`;
@@ -2046,18 +2185,20 @@
     $('gfMonedaUsdSub').textContent = `Egresos: ${fmtUsd(acc.USD.reg)} · En cierres: ${fmtUsd(acc.USD.cierre)}`;
   }
 
-  function renderGfKPIs() {
+  function renderGfKPIs(mesCorte) {
     const todayISO = new Date().toISOString().slice(0, 10);
-    const mesActual = todayISO.slice(0, 7);
     const tasaBs = gfGetLastTasaBs();
+    const carryOn = $('gfArrastreMesAnterior').checked;
+    const prevYM = getPreviousMonthKey(mesCorte);
+    const carryUsd = carryOn ? getMonthNetFlowUsd(prevYM).netoUsd : 0;
 
     const ventasMesUsd = cierres
-      .filter((c) => c.fecha && c.fecha.startsWith(mesActual))
+      .filter((c) => c.fecha && c.fecha.startsWith(mesCorte))
       .reduce((acc, c) => acc + getCierreUsd(c), 0);
 
-    const combinedMonth = getCombinedMonthExpenses(mesActual);
+    const combinedMonth = getCombinedMonthExpenses(mesCorte);
     const gastosMesUsd = combinedMonth.totalUsd;
-    const flujoNeto = ventasMesUsd - gastosMesUsd;
+    const flujoNeto = (ventasMesUsd - gastosMesUsd) + carryUsd;
 
     const gastosDiaReg = gastosFlujo.filter((g) => g.fecha === todayISO);
     const gastosDiaRegUsd = gastosDiaReg.reduce((acc, g) => acc + Number(g.montoUsd || 0), 0);
@@ -2073,21 +2214,27 @@
     $('gfKpiGastosBs').textContent = `${fmtBs(combinedMonth.totalBs)} · ${combinedMonth.totalOps} op(s)`;
 
     $('gfKpiFlujoUsd').textContent = `${fmtUsd(flujoNeto)} USD`;
-    $('gfKpiFlujoBs').textContent = `${fmtBs(flujoNeto * tasaBs)}`;
+    $('gfKpiFlujoBs').textContent = carryOn
+      ? `Incluye arrastre ${prevYM}: ${fmtUsd(carryUsd)}`
+      : `${fmtBs(flujoNeto * tasaBs)} · Sin arrastre`;
     const badge = $('gfKpiFlujoBadge');
-    badge.textContent = flujoNeto >= 0 ? 'Positivo' : 'Negativo';
-    badge.className = 'gf-badge ' + (flujoNeto >= 0 ? 'gf-badge-success' : 'gf-badge-danger');
+    if (Math.abs(flujoNeto) < 0.009) {
+      badge.textContent = 'En 0';
+      badge.className = 'gf-badge gf-badge-neutral';
+    } else {
+      badge.textContent = flujoNeto > 0 ? 'Positivo' : 'Negativo';
+      badge.className = 'gf-badge ' + (flujoNeto > 0 ? 'gf-badge-success' : 'gf-badge-danger');
+    }
 
     $('gfKpiDiaFecha').textContent = fmtDateDisplay(todayISO);
     $('gfKpiGastosDiaUsd').textContent = `${fmtUsd(gastosDiaUsd)} USD`;
     $('gfKpiGastosDiaSub').textContent = `Egresos: ${fmtUsd(gastosDiaRegUsd)} · Cierres: ${fmtUsd(gastosDiaCierresUsd)}`;
   }
 
-  function renderGfCategoryBars() {
-    const mesActual = new Date().toISOString().slice(0, 7);
-    const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesActual));
+  function renderGfCategoryBars(mesCorte) {
+    const gastosMes = gastosFlujo.filter((g) => g.fecha && g.fecha.startsWith(mesCorte));
     const cierresMesUsd = cierres
-      .filter((c) => c.fecha && c.fecha.startsWith(mesActual))
+      .filter((c) => c.fecha && c.fecha.startsWith(mesCorte))
       .reduce((acc, c) => acc + getCierreExpensesBreakdown(c).totalUsd, 0);
 
     const totals = {};
@@ -2117,13 +2264,16 @@
   }
 
   function renderGastosList() {
-    const fecha = $('gfFiltroFecha').value;
+    const desde = $('gfFiltroDesde').value;
+    const hasta = $('gfFiltroHasta').value;
     const cat = $('gfFiltroCategoria').value;
     const q = $('gfFiltroBuscar').value.trim().toLowerCase();
     const tasaBsRef = gfGetLastTasaBs();
 
     const filtered = gastosFlujo.filter((g) => {
-      if (fecha && g.fecha !== fecha) return false;
+      const f = (g.fecha || '').slice(0, 10);
+      if (desde && f < desde) return false;
+      if (hasta && f > hasta) return false;
       if (cat !== 'TODAS' && g.categoria !== cat) return false;
       if (q) {
         const hay = `${g.beneficiario} ${g.concepto} ${g.categoria}`.toLowerCase();
@@ -2235,14 +2385,17 @@
     if (!currentUser || currentUser.role !== 'supervisor') return;
     $('countCierres').textContent = cierres.length;
 
-    const fFecha = $('filtroFecha').value;
+    const fDesde = $('filtroFechaDesde').value;
+    const fHasta = $('filtroFechaHasta').value;
     const fVend = $('filtroVendedor').value.toLowerCase().trim();
     const fEst = $('filtroEstado').value;
 
     const filtrados = [...cierres]
       .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
       .filter((c) => {
-        if (fFecha && c.fecha !== fFecha) return false;
+        const f = (c.fecha || '').slice(0, 10);
+        if (fDesde && f < fDesde) return false;
+        if (fHasta && f > fHasta) return false;
         if (fVend && !String(c.nombre || '').toLowerCase().includes(fVend)) return false;
         if (fEst && c.estadoVerificacion !== fEst) return false;
         return true;
@@ -2342,20 +2495,23 @@
     });
   };
 
-  ['filtroFecha', 'filtroVendedor', 'filtroEstado'].forEach((id) => {
+  ['filtroFechaDesde', 'filtroFechaHasta', 'filtroVendedor', 'filtroEstado'].forEach((id) => {
     $(id).addEventListener('input', renderHistorial);
     $(id).addEventListener('change', renderHistorial);
   });
 
   // --- REPORTES Y GRÁFICAS ---
-  function getPeriodRange(fechaIso, period) {
-    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
-    const [y, m, d] = clean.split('-').map(Number);
+  function getPeriodRange(desdeIso, hastaIso, period) {
+    const today = new Date().toISOString().slice(0, 10);
+    const dStr = (desdeIso || hastaIso || today).slice(0, 10);
+    const hStr = (hastaIso || desdeIso || dStr).slice(0, 10);
+    const [y, m, d] = hStr.split('-').map(Number);
 
     if (period === 'diaria') {
-      const start = new Date(y, m - 1, d, 0, 0, 0, 0);
+      const startParts = dStr.split('-').map(Number);
+      const start = new Date(startParts[0], startParts[1] - 1, startParts[2], 0, 0, 0, 0);
       const end = new Date(y, m - 1, d, 23, 59, 59, 999);
-      return { start, end, label: `Día: ${clean}` };
+      return { start, end, label: dStr === hStr ? `Día: ${dStr}` : `${dStr} → ${hStr}` };
     }
     if (period === 'mensual') {
       const start = new Date(y, m - 1, 1, 0, 0, 0, 0);
@@ -2502,7 +2658,7 @@
   function renderShiftBanner(metrics, period) {
     const sumaUsd = metrics.diaUsd + metrics.nocheUsd;
     const sumaBs = metrics.diaBs + metrics.nocheBs;
-    const tituloSuma = period === 'diaria' ? 'Venta Diaria (Día + Noche)' : `Total ${PERIOD_LABELS[period]} (Día + Noche)`;
+    const tituloSuma = period === 'diaria' ? 'Venta Rango (Día + Noche)' : `Total ${PERIOD_LABELS[period]} (Día + Noche)`;
 
     $('shiftSummaryBanner').innerHTML = `
       <div class="shift-card">
@@ -2523,14 +2679,15 @@
     `;
   }
 
-  function renderDailyBreakdown(fechaIso, metrics, turnoFiltro) {
+  function renderDailyBreakdown(desdeIso, hastaIso, metrics, turnoFiltro) {
     const box = $('dailyBreakdownSection');
-    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const dStr = (desdeIso || hastaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const hStr = (hastaIso || desdeIso || dStr).slice(0, 10);
     const vendedorFiltro = $('repVendedor').value;
 
-    if (activePeriod !== 'diaria') {
+    if (activePeriod !== 'diaria' || dStr !== hStr) {
       const byDay = new Map();
-      const { start, end } = getPeriodRange(clean, activePeriod);
+      const { start, end } = getPeriodRange(dStr, hStr, activePeriod);
       cierres.forEach((c) => {
         if (vendedorFiltro && c.nombre !== vendedorFiltro) return;
         const parts = (c.fecha || '').slice(0, 10).split('-').map(Number);
@@ -2581,7 +2738,7 @@
 
     box.innerHTML = `
       <div class="daily-breakdown-head">
-        <div class="daily-breakdown-title">Venta del Día · ${escapeHtml(clean)} (${items.length} cierre(s))</div>
+        <div class="daily-breakdown-title">Venta del Día · ${escapeHtml(dStr)} (${items.length} cierre(s))</div>
         <span class="section-tag">Suma Día + Noche: ${fmtUsd(sumaDiaNocheUsd)}</span>
       </div>
       ${items.length ? items.map((c) => {
@@ -2604,12 +2761,13 @@
             </div>
           </div>
         `;
-      }).join('') : `<p style="font-size:12.5px;color:var(--muted);">No hay cierres registrados para el ${escapeHtml(clean)}.</p>`}
+      }).join('') : `<p style="font-size:12.5px;color:var(--muted);">No hay cierres registrados para el ${escapeHtml(dStr)}.</p>`}
     `;
   }
 
   window.verVentaDia = function(fechaIso) {
-    $('repFechaRef').value = fechaIso;
+    $('repFechaDesde').value = fechaIso;
+    $('repFechaHasta').value = fechaIso;
     $('repTurno').value = 'todos';
     activePeriod = 'diaria';
     document.querySelectorAll('#periodSwitch .period-btn').forEach((b) => {
@@ -2618,11 +2776,11 @@
     renderReportes();
   };
 
-  function renderCurrencyUsdChart(fechaIso, vendedorFiltro, turnoFiltro) {
+  function renderCurrencyUsdChart(hastaIso, vendedorFiltro, turnoFiltro) {
     const svg = $('chartCurrencyUsd');
     const titleEl = $('currencyChartTitle');
     const infoEl = $('currencyBarInfo');
-    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const clean = (hastaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
     const [y, m, d] = clean.split('-').map(Number);
 
     const wEnd = new Date(y, m - 1, d, 23, 59, 59, 999);
@@ -2714,25 +2872,30 @@
       document.querySelectorAll('#currencyLegendBtns .legend-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.curr === activeCurrencyFilter);
       });
-      const fechaRef = $('repFechaRef').value || new Date().toISOString().slice(0, 10);
+      const fechaRef = $('repFechaHasta').value || $('repFechaDesde').value || new Date().toISOString().slice(0, 10);
       renderCurrencyUsdChart(fechaRef, $('repVendedor').value, $('repTurno').value);
     });
   });
 
-  function renderTrendUsdChart(fechaIso, period, vendedorFiltro, turnoFiltro) {
+  function renderTrendUsdChart(desdeIso, hastaIso, period, vendedorFiltro, turnoFiltro) {
     const svg = $('chartTrendUsd');
-    const clean = (fechaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
-    const [y, m, d] = clean.split('-').map(Number);
+    const today = new Date().toISOString().slice(0, 10);
+    const dStr = (desdeIso || hastaIso || today).slice(0, 10);
+    const hStr = (hastaIso || desdeIso || dStr).slice(0, 10);
 
-    const trendPeriod = period === 'diaria' ? 'semanal' : period;
-    $('repTrendTag').textContent = period === 'diaria' ? 'Últimos 7d' : PERIOD_LABELS[period];
-    const { start, end, label } = period === 'diaria'
-      ? {
-          start: new Date(y, m - 1, d - 6, 0, 0, 0, 0),
-          end: new Date(y, m - 1, d, 23, 59, 59, 999),
-          label: `Últimos 7 días hasta ${clean}`
-        }
-      : getPeriodRange(clean, trendPeriod);
+    $('repTrendTag').textContent = period === 'diaria' ? 'Rango' : PERIOD_LABELS[period];
+    const { start, end, label } = (period === 'diaria' && dStr !== hStr)
+      ? getPeriodRange(dStr, hStr, 'diaria')
+      : (period === 'diaria'
+          ? (() => {
+              const [y, m, d] = hStr.split('-').map(Number);
+              return {
+                start: new Date(y, m - 1, d - 6, 0, 0, 0, 0),
+                end: new Date(y, m - 1, d, 23, 59, 59, 999),
+                label: `Últimos 7 días hasta ${hStr}`
+              };
+            })()
+          : getPeriodRange(dStr, hStr, period));
 
     const byDay = new Map();
     cierres.forEach((c) => {
@@ -2783,7 +2946,7 @@
     parts.push(`<polyline fill="none" stroke="#145338" stroke-width="2.5" points="${linePts}" />`);
 
     coords.forEach((c, idx) => {
-      const isSelectedDay = period === 'diaria' && c.dateStr === clean;
+      const isSelectedDay = period === 'diaria' && dStr === hStr && c.dateStr === hStr;
       parts.push(`<circle cx="${c.x}" cy="${c.y}" r="${isSelectedDay ? 6 : 4}" fill="${isSelectedDay ? '#0f3f2a' : '#145338'}" stroke="${isSelectedDay ? '#bfe0cf' : 'none'}" stroke-width="2"><title>${escapeHtml(c.dateStr)}: ${fmtUsd(c.val)}</title></circle>`);
       if (idx === 0 || idx === coords.length - 1 || coords.length <= 5 || idx % Math.ceil(coords.length / 4) === 0) {
         parts.push(`<text x="${c.x}" y="${height - 10}" text-anchor="middle" font-size="10" fill="#5c6e65">${escapeHtml(c.dateStr.slice(5))}</text>`);
@@ -2826,10 +2989,12 @@
     if (!currentUser || currentUser.role !== 'supervisor') return;
     populateVendorFilter();
 
-    const fechaRef = $('repFechaRef').value || new Date().toISOString().slice(0, 10);
+    const today = new Date().toISOString().slice(0, 10);
+    const desde = $('repFechaDesde').value || $('repFechaHasta').value || today;
+    const hasta = $('repFechaHasta').value || $('repFechaDesde').value || desde;
     const vendedorFiltro = $('repVendedor').value;
     const turnoFiltro = $('repTurno').value || 'todos';
-    const { start, end, label } = getPeriodRange(fechaRef, activePeriod);
+    const { start, end, label } = getPeriodRange(desde, hasta, activePeriod);
     const m = calcularMetricasRango(start, end, cierres, vendedorFiltro, turnoFiltro);
 
     renderShiftBanner(m, activePeriod);
@@ -2868,9 +3033,9 @@
       </div>
     `;
 
-    renderDailyBreakdown(fechaRef, m, turnoFiltro);
-    renderCurrencyUsdChart(fechaRef, vendedorFiltro, turnoFiltro);
-    renderTrendUsdChart(fechaRef, activePeriod, vendedorFiltro, turnoFiltro);
+    renderDailyBreakdown(desde, hasta, m, turnoFiltro);
+    renderCurrencyUsdChart(hasta, vendedorFiltro, turnoFiltro);
+    renderTrendUsdChart(desde, hasta, activePeriod, vendedorFiltro, turnoFiltro);
     renderVendorsUsdChart(m);
   }
 
@@ -2884,23 +3049,27 @@
     });
   });
 
-  $('repFechaRef').addEventListener('change', renderReportes);
+  $('repFechaDesde').addEventListener('change', renderReportes);
+  $('repFechaHasta').addEventListener('change', renderReportes);
   $('repVendedor').addEventListener('change', renderReportes);
   $('repTurno').addEventListener('change', renderReportes);
 
   $('btnExportReporteCsv').addEventListener('click', () => {
     if (!currentUser || currentUser.role !== 'supervisor') return;
-    const fechaRef = $('repFechaRef').value || new Date().toISOString().slice(0, 10);
+    const today = new Date().toISOString().slice(0, 10);
+    const desde = $('repFechaDesde').value || $('repFechaHasta').value || today;
+    const hasta = $('repFechaHasta').value || $('repFechaDesde').value || desde;
     const vendedorFiltro = $('repVendedor').value;
     const turnoFiltro = $('repTurno').value || 'todos';
-    const { start, end } = getPeriodRange(fechaRef, activePeriod);
+    const { start, end } = getPeriodRange(desde, hasta, activePeriod);
     const m = calcularMetricasRango(start, end, cierres, vendedorFiltro, turnoFiltro);
 
     const rows = [
-      ['Periodo', 'Fecha Ref', 'Turno Filtro', 'Vendedor', 'Cierres', 'Turno Dia USD', 'Turno Noche USD', 'Suma Dia+Noche USD', 'Bs Total', 'COP Total', 'USD Total', 'Consolidado USD'],
+      ['Periodo', 'Desde', 'Hasta', 'Turno Filtro', 'Vendedor', 'Cierres', 'Turno Dia USD', 'Turno Noche USD', 'Suma Dia+Noche USD', 'Bs Total', 'COP Total', 'USD Total', 'Consolidado USD'],
       [
         PERIOD_LABELS[activePeriod],
-        fechaRef,
+        desde,
+        hasta,
         turnoFiltro,
         vendedorFiltro || 'Todos',
         m.count,
@@ -2917,7 +3086,7 @@
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `reporte_usd_${activePeriod}_${turnoFiltro}_${fechaRef}.csv`;
+    a.download = `reporte_usd_${activePeriod}_${turnoFiltro}_${desde}_${hasta}.csv`;
     a.click();
   });
 
@@ -3276,7 +3445,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v22';
+      const CACHE_NAME = 'unitas-cierre-v23';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
@@ -3326,4 +3495,3 @@
 </script>
 </body>
 </html>
-
