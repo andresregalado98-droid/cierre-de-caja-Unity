@@ -448,6 +448,22 @@
       background: var(--primary-soft); color: var(--primary); font-weight: 600;
     }
     .alert-msg.err { background: var(--danger-soft); color: var(--danger); }
+  
+    /* Liquidación T+1 y Comparativa por Periodos */
+    .chart-canvas-wrap { position: relative; height: 230px; width: 100%; }
+    .chart-canvas-wrap.tall { height: 260px; }
+    .charts-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 900px) { .charts-grid-2 { grid-template-columns: 1fr; } }
+    .table-scroll { overflow-x: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.data-table th, table.data-table td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    table.data-table th { background: var(--surface-alt); color: var(--primary); font-weight: 700; }
+    table.data-table tr:last-child td { border-bottom: none; }
+    .fx-rate-input { width: 92px; padding: 5px 7px; font-size: 12px; border-radius: 7px; }
+    .fx-pos { color: var(--success); font-weight: 700; }
+    .fx-neg { color: var(--danger); font-weight: 700; }
+    .fx-pend { color: var(--warning); font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -1244,6 +1260,32 @@
         <div id="paymentMethodsBreakdown" class="pm-grid"></div>
       </div>
 
+      <div class="pm-section-box" id="puntoFxLossSection">
+  <div class="daily-breakdown-head">
+    <div>
+      <div class="daily-breakdown-title">Diferencia Cambiaria en Cierres de Punto (Liquidación T+1)</div>
+      <div class="card-subtitle" id="puntoFxSub">Compara el lote al cierre contra el siguiente cierre disponible o tasa manual</div>
+    </div>
+    <span class="section-tag" id="puntoFxBadge">0 conciliados · 0 pend.</span>
+  </div>
+  <div class="currency-kpi-grid" id="puntoFxKpis" style="margin-top:0;margin-bottom:12px;"></div>
+  <div class="chart-box"><div class="chart-canvas-wrap"><canvas id="chartPuntoFxLoss"></canvas></div></div>
+  <div class="table-scroll"><table class="data-table" id="puntoFxTable"><thead><tr><th>Fecha Cierre</th><th>Punto (Bs)</th><th>Tasa Cierre</th><th>USD Cierre</th><th>Fecha Liq</th><th>Tasa Liq</th><th>USD Liq</th><th>Dif. USD</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="pm-section-box" id="periodComparisonSection">
+  <div class="daily-breakdown-head">
+    <div class="daily-breakdown-title">Comparativa: Semanal, Mensual, Trimestral y Anual</div>
+    <div class="period-switch" id="compModeSwitch">
+      <button type="button" class="period-btn active" data-comp-mode="general">General (USD)</button>
+      <button type="button" class="period-btn" data-comp-mode="currencies">Por Monedas</button>
+    </div>
+  </div>
+  <div class="charts-grid-2">
+    <div class="chart-box"><div class="chart-canvas-wrap tall"><canvas id="chartPeriodComparison"></canvas></div></div>
+    <div class="chart-box"><div class="chart-canvas-wrap tall"><canvas id="chartPeriodComparisonBs"></canvas></div></div>
+  </div>
+  <div class="table-scroll"><table class="data-table" id="periodComparisonTable"><thead><tr><th>Periodo</th><th>Cierres</th><th>Bs</th><th>COP</th><th>USD/USDT</th><th>Total USD</th></tr></thead><tbody></tbody></table></div>
+</div>
       <div id="dailyBreakdownSection" class="daily-breakdown-box"></div>
 
       <div class="charts-grid-3">
@@ -3512,6 +3554,8 @@
     renderCurrencyUsdChart(hasta, vendedorFiltro, turnoFiltro);
     renderTrendUsdChart(desde, hasta, activePeriod, vendedorFiltro, turnoFiltro);
     renderVendorsUsdChart(m);
+    renderPuntoFxSection(m, start, end, vendedorFiltro, turnoFiltro);
+    renderPeriodComparisonSection(hasta, vendedorFiltro, turnoFiltro);
   }
 
   document.querySelectorAll('#periodSwitch .period-btn').forEach((btn) => {
@@ -3544,7 +3588,7 @@
         'Periodo', 'Desde', 'Hasta', 'Turno Filtro', 'Vendedor', 'Cierres',
         'Pago Movil Bs', 'Punto Bs', 'Bancolombia COP', 'Pesos Efectivo COP',
         'Dolares Efectivo USD', 'Binance USDT', 'Bs Efectivo', 'Zelle USD',
-        'Turno Dia USD', 'Turno Noche USD', 'Suma Dia+Noche USD', 'Consolidado USD'
+        'Turno Dia USD', 'Turno Noche USD', 'Suma Dia+Noche USD', 'Consolidado USD', 'Punto Conciliados', 'Punto Pendientes', 'Dif Cambiaria Punto USD'
       ],
       [
         PERIOD_LABELS[activePeriod],
@@ -3564,7 +3608,10 @@
         m.diaUsd.toFixed(2),
         m.nocheUsd.toFixed(2),
         (m.diaUsd + m.nocheUsd).toFixed(2),
-        m.totalConsolidadoUsd.toFixed(2)
+        m.totalConsolidadoUsd.toFixed(2),
+        calcularDiferenciaPuntoPeriodo(cierres, start, end, vendedorFiltro, turnoFiltro).conciliados,
+        calcularDiferenciaPuntoPeriodo(cierres, start, end, vendedorFiltro, turnoFiltro).pendientes,
+        calcularDiferenciaPuntoPeriodo(cierres, start, end, vendedorFiltro, turnoFiltro).totalDifUsd.toFixed(2)
       ]
     ];
     const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -3987,7 +4034,245 @@
     navigator.serviceWorker.register(swUrl).then(() => setTimeout(() => URL.revokeObjectURL(swUrl), 5000)).catch(() => {});
   }
 
-  // Inicializar
+
+  // --- LIQUIDACIÓN T+1 Y COMPARATIVA POR PERIODOS (CHART.JS) ---
+  const PUNTO_RATES_KEY = 'unitas_caja_punto_rates_v1';
+  let puntoManualRates = JSON.parse(localStorage.getItem(PUNTO_RATES_KEY) || '{}');
+  let activeCompMode = 'general';
+  let chartPuntoFxInstance = null;
+  let chartPeriodCompUsdInstance = null;
+  let chartPeriodCompBsInstance = null;
+
+  function calcularDiferenciaPuntoPeriodo(lista, start, end, vendedorFiltro, turnoFiltro = 'todos') {
+    const sortedAll = [...(Array.isArray(lista) ? lista : [])]
+      .filter((c) => c && c.fecha)
+      .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+
+    const rows = [];
+    let totalPuntoBs = 0;
+    let totalUsdCierre = 0;
+    let totalUsdLiq = 0;
+    let totalDifUsd = 0;
+    let conciliados = 0;
+    let pendientes = 0;
+
+    sortedAll.forEach((c, idx) => {
+      if (vendedorFiltro && c.nombre !== vendedorFiltro) return;
+      const parts = String(c.fecha).slice(0, 10).split('-').map(Number);
+      if (parts.length !== 3) return;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+      if (dt < start || dt > end) return;
+      const turno = normalizeTurno(c.turno);
+      if (turnoFiltro !== 'todos' && turno !== turnoFiltro) return;
+
+      const puntoBs = Number(c.totalCierrePunto) || ((Number(c.b1) || 0) + (Number(c.b2) || 0) + (Number(c.b3) || 0));
+      const tasaCierre = Number(c.tasaDolares) || Number(c.tasaZelle) || Number(c.tasaBinance) || 0;
+      const usdCierre = tasaCierre > 0 ? puntoBs / tasaCierre : 0;
+
+      const nextCierre = sortedAll.slice(idx + 1).find((nx) => {
+        const t = Number(nx.tasaDolares) || Number(nx.tasaZelle) || Number(nx.tasaBinance) || 0;
+        return t > 0 && String(nx.fecha).slice(0, 10) >= String(c.fecha).slice(0, 10);
+      });
+
+      const manualRate = Number(puntoManualRates[c.id]) || 0;
+      const nextRate = nextCierre ? (Number(nextCierre.tasaDolares) || Number(nextCierre.tasaZelle) || Number(nextCierre.tasaBinance) || 0) : 0;
+      const tasaLiq = manualRate > 0 ? manualRate : nextRate;
+      const fechaLiq = manualRate > 0 ? 'Manual' : (nextCierre ? String(nextCierre.fecha).slice(0, 10) : 'Pendiente');
+
+      const conciliado = puntoBs > 0 && tasaCierre > 0 && tasaLiq > 0;
+      const usdLiq = conciliado ? (puntoBs / tasaLiq) : usdCierre;
+      const difUsd = conciliado ? (usdLiq - usdCierre) : 0;
+
+      if (puntoBs > 0) {
+        if (conciliado) conciliados += 1;
+        else pendientes += 1;
+      }
+
+      totalPuntoBs += puntoBs;
+      totalUsdCierre += usdCierre;
+      totalUsdLiq += usdLiq;
+      totalDifUsd += difUsd;
+
+      rows.push({
+        id: c.id,
+        fechaCierre: String(c.fecha).slice(0, 10),
+        puntoBs,
+        tasaCierre,
+        usdCierre,
+        fechaLiq,
+        tasaLiq,
+        usdLiq,
+        difUsd,
+        conciliado,
+        manualRate
+      });
+    });
+
+    return { rows, totalPuntoBs, totalUsdCierre, totalUsdLiq, totalDifUsd, conciliados, pendientes };
+  }
+
+  window.setPuntoManualRate = function(cierreId, val) {
+    const numVal = parseFloat(val);
+    if (!Number.isFinite(numVal) || numVal <= 0) {
+      delete puntoManualRates[cierreId];
+    } else {
+      puntoManualRates[cierreId] = numVal;
+    }
+    localStorage.setItem(PUNTO_RATES_KEY, JSON.stringify(puntoManualRates));
+    renderReportes();
+  };
+
+  function renderPuntoFxSection(metrics, start, end, vendedorFiltro, turnoFiltro) {
+    const fx = calcularDiferenciaPuntoPeriodo(cierres, start, end, vendedorFiltro, turnoFiltro);
+    $('puntoFxBadge').textContent = `${fx.conciliados} conciliados · ${fx.pendientes} pend.`;
+
+    $('puntoFxKpis').innerHTML = `
+      <div class="currency-kpi">
+        <div class="k-lbl">Punto en Periodo</div>
+        <div class="k-val">${fmtBs(fx.totalPuntoBs)}</div>
+        <div class="k-eq">${fmtUsd(fx.totalUsdCierre)} al cierre</div>
+      </div>
+      <div class="currency-kpi">
+        <div class="k-lbl">USD Liquidado (T+1)</div>
+        <div class="k-val">${fmtUsd(fx.totalUsdLiq)}</div>
+        <div class="k-eq">${fx.conciliados} lote(s) conciliados</div>
+      </div>
+      <div class="currency-kpi ${fx.totalDifUsd < 0 ? '' : 'highlight'}">
+        <div class="k-lbl">Diferencia Cambiaria</div>
+        <div class="k-val ${fx.totalDifUsd < 0 ? 'fx-neg' : 'fx-pos'}">${fx.totalDifUsd >= 0 ? '+' : ''}${fmtUsd(fx.totalDifUsd)}</div>
+        <div class="k-eq">USD Liquidado − USD Cierre</div>
+      </div>
+      <div class="currency-kpi">
+        <div class="k-lbl">Pendientes T+1</div>
+        <div class="k-val">${fx.pendientes}</div>
+        <div class="k-eq">Edita tasa manual en tabla</div>
+      </div>
+    `;
+
+    const tbody = $('puntoFxTable')?.querySelector('tbody');
+    if (tbody) {
+      tbody.innerHTML = fx.rows.length ? fx.rows.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.fechaCierre)}</td>
+          <td>${fmtBs(r.puntoBs)}</td>
+          <td>${r.tasaCierre ? r.tasaCierre.toFixed(2) : '--'}</td>
+          <td>${fmtUsd(r.usdCierre)}</td>
+          <td>${escapeHtml(r.fechaLiq)}</td>
+          <td>
+            <input type="number" step="0.01" min="0" class="fx-rate-input"
+              value="${r.manualRate ? r.manualRate : ''}"
+              placeholder="${r.tasaLiq ? r.tasaLiq.toFixed(2) : 'Tasa'}"
+              onchange="setPuntoManualRate('${escapeHtml(r.id)}', this.value)" />
+          </td>
+          <td>${fmtUsd(r.usdLiq)}</td>
+          <td class="${r.conciliado ? (r.difUsd < 0 ? 'fx-neg' : 'fx-pos') : 'fx-pend'}">${r.conciliado ? ((r.difUsd >= 0 ? '+' : '') + fmtUsd(r.difUsd)) : '--'}</td>
+          <td><span class="status-pill ${r.conciliado ? 'status-verificado' : 'status-noverificado'}">${r.conciliado ? 'Conciliado' : 'Pendiente'}</span></td>
+        </tr>
+      `).join('') : `<tr><td colspan="9" style="text-align:center;color:var(--muted);">Sin cierres de punto en el rango.</td></tr>`;
+    }
+
+    const canvas = $('chartPuntoFxLoss');
+    if (canvas && typeof Chart !== 'undefined') {
+      if (chartPuntoFxInstance) chartPuntoFxInstance.destroy();
+      chartPuntoFxInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: fx.rows.map((r) => r.fechaCierre.slice(5)),
+          datasets: [{
+            label: 'Diferencia Cambiaria Punto (USD)',
+            data: fx.rows.map((r) => Number(r.difUsd.toFixed(2))),
+            backgroundColor: fx.rows.map((r) => r.difUsd < 0 ? '#b91c1c' : '#145338'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  }
+
+  function renderPeriodComparisonSection(hastaIso, vendedorFiltro, turnoFiltro) {
+    const clean = (hastaIso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const [y, m, d] = clean.split('-').map(Number);
+
+    const ranges = [
+      { label: 'Semanal', start: new Date(y, m - 1, d - 6, 0, 0, 0, 0), end: new Date(y, m - 1, d, 23, 59, 59, 999) },
+      { label: 'Mensual', start: new Date(y, m - 1, 1, 0, 0, 0, 0), end: new Date(y, m, 0, 23, 59, 59, 999) },
+      { label: 'Trimestral', start: new Date(y, Math.floor((m - 1) / 3) * 3, 1, 0, 0, 0, 0), end: new Date(y, Math.floor((m - 1) / 3) * 3 + 3, 0, 23, 59, 59, 999) },
+      { label: 'Anual', start: new Date(y, 0, 1, 0, 0, 0, 0), end: new Date(y, 11, 31, 23, 59, 59, 999) }
+    ];
+
+    const data = ranges.map((r) => ({
+      label: r.label,
+      metrics: calcularMetricasRango(r.start, r.end, cierres, vendedorFiltro, turnoFiltro)
+    }));
+
+    const tbody = $('periodComparisonTable')?.querySelector('tbody');
+    if (tbody) {
+      tbody.innerHTML = data.map((row) => `
+        <tr>
+          <td><strong>${escapeHtml(row.label)}</strong></td>
+          <td>${row.metrics.count}</td>
+          <td>${fmtBs(row.metrics.bsTotal)}</td>
+          <td>${fmtCop(row.metrics.copTotal)}</td>
+          <td>${fmtUsd(row.metrics.usdTotal)}</td>
+          <td><strong>${fmtUsd(row.metrics.totalConsolidadoUsd)}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    const cUsd = $('chartPeriodComparison');
+    const cBs = $('chartPeriodComparisonBs');
+    if (typeof Chart !== 'undefined' && cUsd && cBs) {
+      if (chartPeriodCompUsdInstance) chartPeriodCompUsdInstance.destroy();
+      if (chartPeriodCompBsInstance) chartPeriodCompBsInstance.destroy();
+
+      const usdDatasets = activeCompMode === 'currencies'
+        ? [
+            { label: 'Bs (eq. USD)', data: data.map((x) => Number(x.metrics.bsEqUsd.toFixed(2))), backgroundColor: '#145338' },
+            { label: 'COP (eq. USD)', data: data.map((x) => Number(x.metrics.copEqUsd.toFixed(2))), backgroundColor: '#2f855a' },
+            { label: 'USD/USDT', data: data.map((x) => Number(x.metrics.usdTotal.toFixed(2))), backgroundColor: '#8ec5aa' }
+          ]
+        : [
+            { label: 'Consolidado USD', data: data.map((x) => Number(x.metrics.totalConsolidadoUsd.toFixed(2))), backgroundColor: '#145338', borderRadius: 6 }
+          ];
+
+      chartPeriodCompUsdInstance = new Chart(cUsd, {
+        type: 'bar',
+        data: { labels: data.map((x) => x.label), datasets: usdDatasets },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      chartPeriodCompBsInstance = new Chart(cBs, {
+        type: 'bar',
+        data: {
+          labels: data.map((x) => x.label),
+          datasets: [{
+            label: 'Total Consolidado (Bs)',
+            data: data.map((x) => Number(x.metrics.totalConsolidadoBs.toFixed(2))),
+            backgroundColor: '#1d7a52',
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+  }
+
+  document.querySelectorAll('#compModeSwitch .period-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCompMode = btn.dataset.compMode;
+      document.querySelectorAll('#compModeSwitch .period-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.compMode === activeCompMode);
+      });
+      renderReportes();
+    });
+  });
+
+    // Inicializar
   setToday();
   calcularTodo();
   gfSelectMoneda('USD');
@@ -4000,4 +4285,3 @@
 </script>
 </body>
 </html>
-
