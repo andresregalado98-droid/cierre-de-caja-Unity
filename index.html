@@ -242,6 +242,29 @@
     .currency-kpi .k-eq { font-size: 12.5px; font-weight: 700; color: var(--primary); margin-top: 2px; }
     .currency-kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
 
+    /* Métodos de Pago en Reportes */
+    .pm-section-box {
+      margin-top: 14px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .pm-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;
+    }
+    @media (max-width: 900px) { .pm-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .pm-grid { grid-template-columns: 1fr; } }
+    .pm-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px 13px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .pm-card.main { border-color: #bfe0cf; background: #f8fcfa; }
+    .pm-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pm-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .pm-pct { font-size: 11px; font-weight: 800; color: var(--primary); background: var(--primary-soft); padding: 2px 7px; border-radius: 999px; }
+    .pm-orig { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .pm-eq { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .pm-bar-track { height: 6px; background: #e7eeea; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .pm-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
     .daily-breakdown-box {
       margin-top: 14px; background: var(--surface-alt); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px;
@@ -1195,6 +1218,32 @@
 
       <div id="shiftSummaryBanner" class="shift-summary-banner"></div>
       <div id="reportesKpis"></div>
+
+      <!-- NUEVA SECCIÓN: INGRESOS POR MÉTODO DE PAGO -->
+      <div class="pm-section-box">
+        <div class="daily-breakdown-head">
+          <div>
+            <div class="daily-breakdown-title">Ingresos por Método de Pago</div>
+            <div class="card-subtitle" id="pmPeriodSub">Pago Móvil, Punto, Bancolombia, Pesos Efectivo, Dólares Efectivo y Binance</div>
+          </div>
+          <div class="period-switch" id="pmUnitSwitch">
+            <button type="button" class="period-btn active" data-pm-unit="usd">Ver gráfica en USD</button>
+            <button type="button" class="period-btn" data-pm-unit="bs">Ver gráfica en Bs</button>
+          </div>
+        </div>
+
+        <div class="chart-box" style="margin-top:8px;">
+          <div class="chart-title">
+            <span id="pmChartTitle">Gráfica de Ingresos por Método de Pago (USD eq.)</span>
+            <span class="section-tag" id="pmChartBadge">Diaria</span>
+          </div>
+          <svg class="chart-svg" id="chartPaymentMethods" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
+          <div id="pmBarInfo" class="chart-selected-info">Toca una barra para ver el monto original, equivalente en Bs y en USD</div>
+        </div>
+
+        <div id="paymentMethodsBreakdown" class="pm-grid"></div>
+      </div>
+
       <div id="dailyBreakdownSection" class="daily-breakdown-box"></div>
 
       <div class="charts-grid-3">
@@ -1587,6 +1636,7 @@
   let deferredInstallPrompt = null;
   let activePeriod = 'diaria';
   let activeCurrencyFilter = 'all';
+  let activePmUnit = 'usd';
 
   let gfSelectedMoneda = 'USD';
   let gfFlujoChartInstance = null;
@@ -2819,7 +2869,17 @@
       usdTotal: 0, usdEfectivo: 0, zelleUsd: 0, binanceUsd: 0, gastosUsd: 0,
       totalConsolidadoUsd: 0, totalConsolidadoBs: 0,
       porVendedor: new Map(),
-      cierresIncluidos: []
+      cierresIncluidos: [],
+      metodos: {
+        pagoMovil:  { orig: 0, bs: 0, usd: 0, unit: 'Bs', ops: 0 },
+        punto:      { orig: 0, bs: 0, usd: 0, unit: 'Bs', ops: 0 },
+        bancolombia:{ orig: 0, bs: 0, usd: 0, unit: 'COP', ops: 0 },
+        pesosEf:    { orig: 0, bs: 0, usd: 0, unit: 'COP', ops: 0 },
+        dolaresEf:  { orig: 0, bs: 0, usd: 0, unit: 'USD', ops: 0 },
+        binance:    { orig: 0, bs: 0, usd: 0, unit: 'USD', ops: 0 },
+        bsEf:       { orig: 0, bs: 0, usd: 0, unit: 'Bs', ops: 0 },
+        zelle:      { orig: 0, bs: 0, usd: 0, unit: 'USD', ops: 0 }
+      }
     };
 
     lista.forEach((c) => {
@@ -2848,9 +2908,11 @@
       acc.count += 1;
       acc.cierresIncluidos.push(c);
       const tasaUsd = Number(c.tasaDolares) || Number(c.tasaZelle) || Number(c.tasaBinance) || 0;
+      const tasaCop = Number(c.tasaPesos) || Number(c.tasaBancolombia) || 0;
 
       const bsEf = Number(c.bsEfectivo) || 0;
       const pmM = Number(c.pmMonto) || 0;
+      const pmOps = parseInt(c.pmCant, 10) || 0;
       const pto = Number(c.totalCierrePunto) || ((Number(c.b1) || 0) + (Number(c.b2) || 0) + (Number(c.b3) || 0));
       const gBs = Number(c.gastosBs) || 0;
       const bsSum = bsEf + pmM + pto + gBs;
@@ -2858,7 +2920,7 @@
 
       acc.bsEfectivo += bsEf;
       acc.pmMonto += pmM;
-      acc.pmCant += parseInt(c.pmCant, 10) || 0;
+      acc.pmCant += pmOps;
       acc.puntoBs += pto;
       acc.gastosBs += gBs;
       acc.bsTotal += bsSum;
@@ -2867,7 +2929,9 @@
       const copEf = Number(c.montoPesos) || 0;
       const bancoCop = Number(c.montoBancolombia) || 0;
       const gCop = Number(c.gastosPesos) || 0;
-      const copEqBs = (Number(c.eqPesos) || 0) + (Number(c.eqBancolombia) || 0) + (Number(c.eqGastosPesos) || 0);
+      const eqPesosBs = Number(c.eqPesos) || (tasaCop > 0 ? copEf / tasaCop : 0);
+      const eqBancoBs = Number(c.eqBancolombia) || (tasaCop > 0 ? bancoCop / tasaCop : 0);
+      const copEqBs = eqPesosBs + eqBancoBs + (Number(c.eqGastosPesos) || 0);
       const copUsd = tasaUsd > 0 ? (copEqBs / tasaUsd) : 0;
 
       acc.copEfectivo += copEf;
@@ -2887,6 +2951,43 @@
       acc.binanceUsd += binance;
       acc.gastosUsd += gUsd;
       acc.usdTotal += usdSum;
+
+      // Acumulado por método de pago
+      acc.metodos.pagoMovil.orig += pmM;
+      acc.metodos.pagoMovil.bs += pmM;
+      acc.metodos.pagoMovil.usd += tasaUsd > 0 ? pmM / tasaUsd : 0;
+      acc.metodos.pagoMovil.ops += pmOps;
+
+      acc.metodos.punto.orig += pto;
+      acc.metodos.punto.bs += pto;
+      acc.metodos.punto.usd += tasaUsd > 0 ? pto / tasaUsd : 0;
+
+      acc.metodos.bancolombia.orig += bancoCop;
+      acc.metodos.bancolombia.bs += eqBancoBs;
+      acc.metodos.bancolombia.usd += tasaUsd > 0 ? eqBancoBs / tasaUsd : 0;
+
+      acc.metodos.pesosEf.orig += copEf;
+      acc.metodos.pesosEf.bs += eqPesosBs;
+      acc.metodos.pesosEf.usd += tasaUsd > 0 ? eqPesosBs / tasaUsd : 0;
+
+      const eqDolaresBs = Number(c.eqDolares) || (usdEf * tasaUsd);
+      acc.metodos.dolaresEf.orig += usdEf;
+      acc.metodos.dolaresEf.bs += eqDolaresBs;
+      acc.metodos.dolaresEf.usd += usdEf;
+
+      const eqBinanceBs = Number(c.eqBinance) || (binance * tasaUsd);
+      acc.metodos.binance.orig += binance;
+      acc.metodos.binance.bs += eqBinanceBs;
+      acc.metodos.binance.usd += binance;
+
+      acc.metodos.bsEf.orig += bsEf;
+      acc.metodos.bsEf.bs += bsEf;
+      acc.metodos.bsEf.usd += tasaUsd > 0 ? bsEf / tasaUsd : 0;
+
+      const eqZelleBs = Number(c.eqZelle) || (zelle * tasaUsd);
+      acc.metodos.zelle.orig += zelle;
+      acc.metodos.zelle.bs += eqZelleBs;
+      acc.metodos.zelle.usd += zelle;
 
       acc.totalConsolidadoUsd += cierreUsd;
       acc.totalConsolidadoBs += cierreBs;
@@ -2922,6 +3023,111 @@
     if (curr === 'cop') return fmtCop(val);
     return fmtBs(val);
   }
+
+  function getPaymentMethodsList(metrics) {
+    const m = metrics.metodos;
+    return [
+      { key: 'pagoMovil',   label: 'Pago Móvil',        color: '#145338', main: true,  ...m.pagoMovil },
+      { key: 'punto',       label: 'Punto de Venta',    color: '#1d7a52', main: true,  ...m.punto },
+      { key: 'bancolombia', label: 'Bancolombia',       color: '#2f855a', main: true,  ...m.bancolombia },
+      { key: 'pesosEf',     label: 'Pesos Efectivo',    color: '#48a178', main: true,  ...m.pesosEf },
+      { key: 'dolaresEf',   label: 'Dólares Efectivo',  color: '#0f766e', main: true,  ...m.dolaresEf },
+      { key: 'binance',     label: 'Binance (USDT)',    color: '#6941c6', main: true,  ...m.binance },
+      { key: 'bsEf',        label: 'Efectivo Bs',       color: '#5c6e65', main: false, ...m.bsEf },
+      { key: 'zelle',       label: 'Zelle',             color: '#1d4ed8', main: false, ...m.zelle }
+    ];
+  }
+
+  function renderPaymentMethodsSection(metrics, periodLabel) {
+    const list = getPaymentMethodsList(metrics);
+    const totalUsd = Math.max(0.0001, list.reduce((a, x) => a + x.usd, 0));
+    const hasAny = list.some((x) => x.orig > 0);
+
+    $('pmPeriodSub').textContent = `Periodo: ${periodLabel} · Incluye equivalentes en Bs y USD`;
+    $('pmChartBadge').textContent = PERIOD_LABELS[activePeriod];
+    $('pmChartTitle').textContent = activePmUnit === 'bs'
+      ? 'Gráfica de Ingresos por Método de Pago (Equiv. Bs)'
+      : 'Gráfica de Ingresos por Método de Pago (Equiv. USD)';
+
+    const svg = $('chartPaymentMethods');
+    const infoEl = $('pmBarInfo');
+    infoEl.textContent = 'Toca una barra para ver el monto original, equivalente en Bs y en USD';
+
+    if (!hasAny) {
+      svg.innerHTML = `<text x="320" y="114" text-anchor="middle" font-size="13" fill="#5c6e65">Sin ingresos registrados por método de pago en este periodo.</text>`;
+    } else {
+      const vals = list.map((x) => activePmUnit === 'bs' ? x.bs : x.usd);
+      const maxVal = Math.max(1, ...vals);
+      const width = 640, height = 220;
+      const padLeft = 58, padRight = 16, padTop = 18, padBottom = 36;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const parts = [];
+
+      for (let i = 0; i <= 4; i++) {
+        const ratio = i / 4;
+        const yPos = padTop + plotH * (1 - ratio);
+        const axisVal = maxVal * ratio;
+        const lbl = activePmUnit === 'bs' ? formatShortCurrency(axisVal, 'bs') : formatShortCurrency(axisVal, 'usd');
+        parts.push(`<line x1="${padLeft}" y1="${yPos}" x2="${width - padRight}" y2="${yPos}" stroke="#e5ebe8" stroke-width="1" />`);
+        parts.push(`<text x="${padLeft - 8}" y="${yPos + 4}" text-anchor="end" font-size="10" fill="#5c6e65">${escapeHtml(lbl)}</text>`);
+      }
+
+      const slotW = plotW / list.length;
+      const barW = Math.min(48, Math.max(20, slotW - 18));
+
+      list.forEach((item, idx) => {
+        const v = activePmUnit === 'bs' ? item.bs : item.usd;
+        const bh = (v / maxVal) * plotH;
+        const bx = padLeft + idx * slotW + (slotW - barW) / 2;
+        const by = padTop + plotH - bh;
+        const origFmt = item.unit === 'USD' ? fmtUsd(item.orig) : (item.unit === 'COP' ? fmtCop(item.orig) : fmtBs(item.orig));
+        const detail = `${item.label}: ${origFmt} · ${fmtBs(item.bs)} · ${fmtUsd(item.usd)}`;
+        parts.push(
+          `<rect class="chart-bar-item" data-detail="${escapeHtml(detail)}" x="${bx}" y="${by}" width="${barW}" height="${Math.max(4, bh)}" rx="5" fill="${item.color}"><title>${escapeHtml(detail)}</title></rect>`
+        );
+        parts.push(`<text x="${bx + barW / 2}" y="${height - 12}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#16241d">${escapeHtml(item.label.split(' ')[0])}</text>`);
+      });
+
+      svg.innerHTML = parts.join('');
+      svg.querySelectorAll('.chart-bar-item').forEach((bar) => {
+        bar.addEventListener('click', () => {
+          svg.querySelectorAll('.chart-bar-item').forEach((b) => b.classList.remove('selected'));
+          bar.classList.add('selected');
+          infoEl.textContent = bar.dataset.detail;
+        });
+      });
+    }
+
+    $('paymentMethodsBreakdown').innerHTML = list.map((item) => {
+      const pct = hasAny ? (item.usd / totalUsd) * 100 : 0;
+      const origFmt = item.unit === 'USD' ? fmtUsd(item.orig) : (item.unit === 'COP' ? fmtCop(item.orig) : fmtBs(item.orig));
+      const extraOps = item.key === 'pagoMovil' ? ` · ${item.ops} oper.` : '';
+      return `
+        <div class="pm-card ${item.main ? 'main' : ''}">
+          <div class="pm-card-top">
+            <span class="pm-name">${escapeHtml(item.label)}${escapeHtml(extraOps)}</span>
+            <span class="pm-pct">${pct.toFixed(1)}%</span>
+          </div>
+          <div class="pm-orig">${origFmt}</div>
+          <div class="pm-eq">Eq.: ${fmtBs(item.bs)} · ${fmtUsd(item.usd)}</div>
+          <div class="pm-bar-track">
+            <div class="pm-bar-fill" style="width:${Math.min(100, pct).toFixed(1)}%; background:${item.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.querySelectorAll('#pmUnitSwitch .period-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activePmUnit = btn.dataset.pmUnit;
+      document.querySelectorAll('#pmUnitSwitch .period-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.pmUnit === activePmUnit);
+      });
+      renderReportes();
+    });
+  });
 
   function renderShiftBanner(metrics, period) {
     const sumaUsd = metrics.diaUsd + metrics.nocheUsd;
@@ -3301,6 +3507,7 @@
       </div>
     `;
 
+    renderPaymentMethodsSection(m, label);
     renderDailyBreakdown(desde, hasta, m, turnoFiltro);
     renderCurrencyUsdChart(hasta, vendedorFiltro, turnoFiltro);
     renderTrendUsdChart(desde, hasta, activePeriod, vendedorFiltro, turnoFiltro);
@@ -3333,7 +3540,12 @@
     const m = calcularMetricasRango(start, end, cierres, vendedorFiltro, turnoFiltro);
 
     const rows = [
-      ['Periodo', 'Desde', 'Hasta', 'Turno Filtro', 'Vendedor', 'Cierres', 'Turno Dia USD', 'Turno Noche USD', 'Suma Dia+Noche USD', 'Bs Total', 'COP Total', 'USD Total', 'Consolidado USD'],
+      [
+        'Periodo', 'Desde', 'Hasta', 'Turno Filtro', 'Vendedor', 'Cierres',
+        'Pago Movil Bs', 'Punto Bs', 'Bancolombia COP', 'Pesos Efectivo COP',
+        'Dolares Efectivo USD', 'Binance USDT', 'Bs Efectivo', 'Zelle USD',
+        'Turno Dia USD', 'Turno Noche USD', 'Suma Dia+Noche USD', 'Consolidado USD'
+      ],
       [
         PERIOD_LABELS[activePeriod],
         desde,
@@ -3341,12 +3553,17 @@
         turnoFiltro,
         vendedorFiltro || 'Todos',
         m.count,
+        m.pmMonto.toFixed(2),
+        m.puntoBs.toFixed(2),
+        m.bancolombiaCop.toFixed(2),
+        m.copEfectivo.toFixed(2),
+        m.usdEfectivo.toFixed(2),
+        m.binanceUsd.toFixed(2),
+        m.bsEfectivo.toFixed(2),
+        m.zelleUsd.toFixed(2),
         m.diaUsd.toFixed(2),
         m.nocheUsd.toFixed(2),
         (m.diaUsd + m.nocheUsd).toFixed(2),
-        m.bsTotal.toFixed(2),
-        m.copTotal.toFixed(2),
-        m.usdTotal.toFixed(2),
         m.totalConsolidadoUsd.toFixed(2)
       ]
     ];
@@ -3354,7 +3571,7 @@
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `reporte_usd_${activePeriod}_${turnoFiltro}_${desde}_${hasta}.csv`;
+    a.download = `reporte_metodos_pago_${activePeriod}_${turnoFiltro}_${desde}_${hasta}.csv`;
     a.click();
   });
 
