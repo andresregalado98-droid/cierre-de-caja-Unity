@@ -942,6 +942,7 @@
             <div class="field">
               <label for="gfGastoCategoria">Categoría *</label>
               <select id="gfGastoCategoria" required>
+                <option value="Alquiler">Alquiler</option>
                 <option value="Proveedores / Distribuidoras">Proveedores / Distribuidoras</option>
                 <option value="Gastos Personales">Gastos Personales</option>
                 <option value="Empleados / Nómina">Empleados / Nómina</option>
@@ -1032,6 +1033,7 @@
           <label for="gfFiltroCategoria">Categoría</label>
           <select id="gfFiltroCategoria">
             <option value="TODAS">Todas las categorías</option>
+            <option value="Alquiler">Alquiler</option>
             <option value="Proveedores / Distribuidoras">Proveedores / Distribuidoras</option>
             <option value="Gastos Personales">Gastos Personales</option>
             <option value="Empleados / Nómina">Empleados / Nómina</option>
@@ -1272,6 +1274,7 @@
   };
 
   const GF_CATEGORIES = [
+    'Alquiler',
     'Proveedores / Distribuidoras',
     'Gastos Personales',
     'Empleados / Nómina',
@@ -1281,6 +1284,7 @@
   ];
 
   const GF_CATEGORY_BADGES = {
+    'Alquiler': { cls: 'gf-badge-info', color: '#0f766e' },
     'Proveedores / Distribuidoras': { cls: 'gf-badge-info', color: '#145338' },
     'Gastos Personales': { cls: 'gf-badge-warning', color: '#d97706' },
     'Empleados / Nómina': { cls: 'gf-badge-purple', color: '#6941c6' },
@@ -3445,7 +3449,7 @@
   // --- SERVICE WORKER OFFLINE (PWA) ---
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const swCode = `
-      const CACHE_NAME = 'unitas-cierre-v23';
+      const CACHE_NAME = 'unitas-cierre-v24';
       const ASSETS = ['./', './manifest.webmanifest', './logo.jpg', './logo.png', './icon-192.png', './icon-512.png'];
       self.addEventListener('install', (event) => {
         event.waitUntil(
@@ -3495,3 +3499,4 @@
 </script>
 </body>
 </html>
+
